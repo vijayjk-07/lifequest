@@ -1,0 +1,1569 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Adaptive quest recommendation */
+.ai-card{position:relative;overflow:hidden;border-color:rgba(79,216,255,.32);background:linear-gradient(125deg,rgba(79,216,255,.09),rgba(155,107,255,.10) 58%,rgba(255,95,200,.06)),var(--surface)}
+.ai-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--cyan),var(--accent),var(--pink))}
+.ai-kicker{display:flex;align-items:center;gap:8px;color:var(--cyan);font:700 11px var(--font-hud);letter-spacing:.14em;text-transform:uppercase}
+.ai-pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.ai-reason{margin-top:7px;color:var(--fg-2);font-size:12px}
+.ai-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ai-score{margin-left:auto;font:700 11px var(--font-hud);color:var(--cyan)}
+@media(prefers-reduced-motion:no-preference){.ai-pulse{animation:aiPulse 2s ease-in-out infinite}@keyframes aiPulse{50%{opacity:.45;box-shadow:0 0 3px var(--cyan)}}}
+
+
+/* LIFEQUEST AI companion */
+.lq-ai-launch{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:90;border:1px solid rgba(130,105,255,.7);border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#28204e,#15142b);color:#fff;box-shadow:0 10px 36px #0008,0 0 24px #8066ff44;display:flex;align-items:center;gap:9px;font-weight:800;cursor:pointer}
+.lq-ai-launch .orb{width:10px;height:10px;border-radius:50%;background:#5fe5ff;box-shadow:0 0 14px #5fe5ff}
+.lq-ai-panel{position:fixed;z-index:91;right:18px;bottom:84px;width:min(410px,calc(100vw - 24px));height:min(610px,calc(100dvh - 115px));display:none;grid-template-rows:auto 1fr auto auto;background:#111022;border:1px solid #554b85;border-radius:22px;box-shadow:0 22px 80px #000b;overflow:hidden;color:#f5f1ff}
+.lq-ai-panel.open{display:grid}
+.lq-ai-head{padding:16px 17px;background:linear-gradient(120deg,#241d48,#15142b);display:flex;align-items:center;gap:11px;border-bottom:1px solid #ffffff18}
+.lq-ai-avatar{width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#65dfff,#9b73ff);display:grid;place-items:center;color:#101020;font-weight:900}
+.lq-ai-head strong{display:block;font-size:14px}.lq-ai-head small{color:#b7b0d2;font-size:11px}
+.lq-ai-close{margin-left:auto;background:transparent;color:#fff;border:0;font-size:22px;cursor:pointer}
+.lq-ai-messages{overflow:auto;padding:15px;display:flex;flex-direction:column;gap:11px}
+.lq-ai-msg{max-width:88%;padding:11px 13px;border-radius:15px;background:#24213a;color:#eeeafc;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.lq-ai-msg.user{align-self:flex-end;background:#463477}
+.lq-ai-msg.assistant{align-self:flex-start}
+.lq-ai-msg.error{border:1px solid #a34b66}
+.lq-ai-suggestions{padding:0 13px 10px;display:flex;gap:7px;overflow:auto}
+.lq-ai-suggestions button{white-space:nowrap;border:1px solid #4d456f;border-radius:999px;background:#1c1930;color:#d9d1ff;padding:7px 10px;font-size:11px;cursor:pointer}
+.lq-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff18;background:#17152a}
+.lq-ai-form textarea{resize:none;min-height:42px;max-height:100px;flex:1;background:#0d0c19;color:#fff;border:1px solid #484064;border-radius:12px;padding:11px;font:inherit;font-size:13px;outline:none}
+.lq-ai-form button{border:0;border-radius:12px;background:linear-gradient(135deg,#7e68ff,#4ebeea);color:#090817;font-weight:900;padding:0 14px;cursor:pointer}
+.lq-ai-note{font-size:10px;color:#9991b7;padding:0 14px 9px;background:#17152a}
+@media(max-width:520px){.lq-ai-panel{right:8px;bottom:78px;width:calc(100vw - 16px);height:min(70dvh,620px)}.lq-ai-launch{right:14px;bottom:14px;padding:12px 14px}}
+
+</style><meta name="theme-color" content="#0a0716">
+<meta name="description" content="LIFEQUEST — turn personal growth into quests, skills, streaks and achievements. Your progress stays in this browser.">
+<meta name="application-name" content="LIFEQUEST"><meta name="description" content="A premium real-life growth RPG with quests, skill paths, progress insights and an AI companion."><link rel="manifest" href="/manifest.webmanifest">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LIFEQUEST — Level Up Your Life">
+<meta property="og:description" content="Turn personal growth into quests, skills, streaks and achievements.">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>LIFEQUEST — Level Up Your Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: persistent glass rail on desktop, bottom tab bar on phones. Content is a column of glowing cards that splits into two columns when the content area is wide enough. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0716;
+  --surface:#151030;
+  --surface-2:#1c1642;
+  --surface-3:#2a2160;
+  --line:rgba(167,139,255,.16);
+  --line-strong:rgba(167,139,255,.36);
+  --fg:#f4f0ff;
+  --fg-2:#c3bce6;
+  --fg-3:#9a92c8;
+  --accent:#9b6bff;
+  --accent-2:#c39bff;
+  --accent-glow:rgba(155,107,255,.5);
+  --pink:#ff5fc8;
+  --gold:#ffc857;
+  --cyan:#4fd8ff;
+  --green:#6ee7a8;
+  --coral:#ff8a5b;
+  --font-display:'Unbounded','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-hud:'Chakra Petch','DM Sans',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(56rem 34rem at 88% -8%,rgba(155,107,255,.30),transparent 62%),
+  radial-gradient(46rem 30rem at -12% 38%,rgba(255,95,200,.12),transparent 62%),
+  radial-gradient(40rem 26rem at 62% 112%,rgba(79,216,255,.10),transparent 62%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(rgba(190,160,255,.16) 1px,transparent 1.2px);background-size:30px 30px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit}
+button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* type */
+.eyebrow{font:600 11.5px/1.2 var(--font-hud);letter-spacing:.16em;text-transform:uppercase;color:var(--fg-3)}
+.h1{font:700 clamp(22px,5.6vw,32px)/1.18 var(--font-display);letter-spacing:-.01em;text-wrap:balance}
+.h2{font:600 clamp(15px,3.8vw,18px)/1.3 var(--font-display);letter-spacing:-.005em;text-wrap:balance}
+.h3{font:700 15px/1.3 var(--font-body)}
+.muted{color:var(--fg-2)}
+.small{font-size:13px}
+.center{text-align:center}
+.big{font:700 22px/1 var(--font-display)}
+.link{background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--accent-2);font:600 13px var(--font-body)}
+.link:hover{text-decoration:underline}
+.link.center{display:block;margin:0 auto}
+
+/* shell */
+.app{min-height:100vh}
+.rail{display:none}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(10,7,22,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;font:800 15px var(--font-display);letter-spacing:.08em}
+.brand svg{width:30px;height:30px;filter:drop-shadow(0 0 10px var(--accent-glow))}
+.brand span{background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-chips{display:flex;gap:8px}
+.chip-stat{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font:700 13px var(--font-hud)}
+.chip-stat .ic{width:16px;height:16px}
+.chip-stat.gold .ic{color:var(--gold)}
+.chip-stat.fire .ic{color:var(--pink)}
+.main{container-type:inline-size;padding-inline:16px;padding-block:20px 128px;max-width:1120px;margin-inline:auto}
+.view{display:flex;flex-direction:column;gap:16px}
+.view.enter{animation:viewIn .42s var(--ease)}
+.view.enter .card{animation:rise .55s var(--ease) backwards}
+.view.enter .cols>.card:nth-child(2),.view.enter .stack>.card:nth-child(2){animation-delay:.06s}
+.view.enter .stack>.card:nth-child(3){animation-delay:.1s}
+.view.enter .stack>.card:nth-child(4){animation-delay:.14s}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-head>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:720px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(12,8,28,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:none;border:0;border-radius:14px;cursor:pointer;color:var(--fg-3);font:600 11px var(--font-hud);letter-spacing:.06em;text-transform:uppercase;transition:color .2s,background .2s}
+.nav-btn .ic{width:22px;height:22px;transition:transform .25s var(--ease),filter .25s}
+.nav-btn:hover{color:var(--fg)}
+.nav-btn.on{color:var(--accent-2)}
+.nav-btn.on .ic{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 0 8px var(--accent))}
+.tabbar .nav-btn.on::before{content:"";position:absolute;top:-9px;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+
+@media (min-width:960px){
+  .app{display:grid;grid-template-columns:260px minmax(0,1fr)}
+  .rail{display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;padding:26px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(21,16,48,.7),rgba(10,7,22,.4));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .rail .brand{font-size:17px;padding:0 6px}
+  .rail-nav{display:flex;flex-direction:column;gap:6px}
+  .rail .nav-btn{flex-direction:row;gap:12px;padding:12px 14px;font-size:13px;justify-content:flex-start}
+  .rail .nav-btn.on{background:linear-gradient(90deg,rgba(155,107,255,.22),rgba(155,107,255,.04));box-shadow:inset 0 0 0 1px var(--line-strong),0 0 24px -6px var(--accent-glow)}
+  .rail-profile{margin-top:auto;display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .rp-av{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 12px var(--accent-glow))}
+  .rp-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+  .rp-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-main small{color:var(--fg-3);font-size:12px}
+  .topbar,.tabbar{display:none}
+  .main{padding-inline:36px;padding-block:36px 72px}
+}
+
+/* cards */
+.card{position:relative;padding:18px;border-radius:22px;background:linear-gradient(160deg,rgba(42,33,96,.55),rgba(21,16,48,.82));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -14px rgba(0,0,0,.6);min-width:0;display:flex;flex-direction:column;gap:14px}
+.card.glow{border-color:rgba(155,107,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(155,107,255,.12),0 22px 60px -18px var(--accent-glow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* buttons and controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;font:700 14px var(--font-body);background:linear-gradient(135deg,#7c4dff,#b05cff 55%,#e060e0);box-shadow:0 10px 28px -8px rgba(155,107,255,.8),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s var(--ease),box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--fg)}
+.btn.ghost:hover{background:rgba(155,107,255,.14)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:12px}
+.btn.danger{background:linear-gradient(135deg,#ff3d6e,#ff5fc8)}
+.btn .ic{width:18px;height:18px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--fg-2);cursor:pointer;transition:background .2s,color .2s}
+.icon-btn:hover{background:rgba(255,107,138,.16);color:#fff}
+.icon-btn .ic{width:18px;height:18px}
+input,select,textarea{width:100%;min-height:44px;padding:11px 13px;font:inherit;color:var(--fg);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);border-radius:12px;transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:84px}
+input::placeholder,textarea::placeholder{color:var(--fg-3)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(155,107,255,.28)}
+select option{background:#1c1642;color:var(--fg)}
+.switch{position:relative;width:50px;height:28px;flex:none;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line-strong);cursor:pointer;transition:background .2s}
+.switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--fg-2);transition:transform .22s var(--ease),background .2s}
+.switch.on{background:rgba(155,107,255,.55)}
+.switch.on span{transform:translateX(22px);background:#fff}
+
+/* tags, chips, tabs */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:600 11.5px var(--font-hud);letter-spacing:.04em;color:var(--pc,var(--fg-2));background:rgba(255,255,255,.05);border:1px solid var(--line);white-space:nowrap}
+.tag .ic{width:13px;height:13px}
+.tag.mute{color:var(--fg-3)}
+.tag.ok{color:var(--green);border-color:rgba(110,231,168,.3)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.tabs button,.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--fg-3);font:700 13px var(--font-body);transition:background .2s,color .2s,box-shadow .2s}
+.tabs button.on,.seg button.on{color:var(--fg);background:linear-gradient(180deg,var(--surface-3),var(--surface-2));box-shadow:0 0 0 1px var(--line-strong),0 6px 18px -4px var(--accent-glow)}
+.count{font:600 11px var(--font-hud);padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.seg button{min-height:34px;font-size:12.5px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--fg-2);font:600 13px var(--font-body);transition:all .2s}
+.chip .ic{width:15px;height:15px;color:var(--pc,var(--accent-2))}
+.chip:hover{border-color:var(--line-strong)}
+.chip.on{color:var(--fg);border-color:var(--pc,var(--accent));background:rgba(155,107,255,.16);box-shadow:0 0 18px -6px var(--pc,var(--accent))}
+
+/* bars and rings */
+.bar{display:block;position:relative;height:12px;border-radius:999px;overflow:hidden;background:rgba(155,107,255,.14);box-shadow:inset 0 0 0 1px var(--line)}
+.bar.thin{height:6px}
+.bar-fill{display:block;position:relative;overflow:hidden;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7c4dff,#c084ff 62%,#ff5fc8);box-shadow:0 0 16px rgba(192,132,255,.75);transition:width 1.1s var(--ease)}
+.bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 3.2s ease-in-out infinite}
+.bar.hp .bar-fill{background:linear-gradient(90deg,#ff3d7f,#ff7ad4);box-shadow:0 0 16px rgba(255,95,200,.7)}
+.bar.hp{background:rgba(255,95,200,.12)}
+.bar-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 12px var(--font-hud);color:var(--fg-3);letter-spacing:.04em}
+.ring{position:relative;flex:none;width:var(--s);height:var(--s)}
+.ring svg{display:block;width:100%;height:100%;overflow:visible}
+.ring-bg{fill:none;stroke:rgba(155,107,255,.16)}
+.ring-fg{fill:none;stroke:var(--pc);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--pc));transition:stroke-dashoffset 1.1s var(--ease)}
+.ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display)}
+.ring-label b{font-size:calc(var(--s)*.26);font-weight:700;line-height:1}
+.ring-label small{font-size:calc(var(--s)*.14);color:var(--fg-3);line-height:1;margin-top:calc(var(--s)*.08)}
+.ring-label #tClock{font-size:calc(var(--s)*.2);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* keyframes */
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes shimmer{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 55%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes floatUp{from{opacity:0;transform:translate(-50%,24px) scale(.8)}18%{opacity:1;transform:translate(-50%,0) scale(1.12)}to{opacity:0;transform:translate(-50%,-110px) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* hero and character */
+.hero{flex-direction:row;align-items:center;gap:18px;padding:20px;background:radial-gradient(120% 150% at 0% 0%,rgba(155,107,255,.32),transparent 56%),linear-gradient(160deg,#1f1650,#120d30)}
+.hero-av{position:relative;flex:none}
+.av-wrap{width:104px;height:104px;border-radius:50%;filter:drop-shadow(0 0 22px var(--accent-glow));animation:bob 5s ease-in-out infinite}
+.hero-av.big .av-wrap{width:120px;height:120px}
+.avatar{display:block;width:100%;height:100%}
+.lvl{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#e060e0);font:800 11px var(--font-display);letter-spacing:.06em;box-shadow:0 4px 16px var(--accent-glow);white-space:nowrap}
+.hero-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.xp-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.xp-num{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.xp-num small{font:500 13px var(--font-hud);color:var(--fg-3);letter-spacing:.04em}
+.hero-stats{display:flex;gap:6px 14px;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg-2)}
+.stat b{color:var(--fg);font:700 14px var(--font-hud)}
+.stat .ic{width:16px;height:16px}
+.stat:nth-child(1) .ic{color:var(--pink)}
+.stat:nth-child(2) .ic{color:var(--gold)}
+.stat:nth-child(3) .ic{color:var(--accent-2)}
+.week-dots{display:flex;gap:6px}
+.wd{flex:1;max-width:34px;height:26px;display:grid;place-items:center;border-radius:8px;font:700 11px var(--font-hud);color:var(--fg-3);background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.wd.on{color:#0a0716;background:linear-gradient(135deg,var(--accent-2),var(--pink));border-color:transparent;box-shadow:0 0 12px -2px var(--accent)}
+.wd.today{outline:2px solid var(--accent-2);outline-offset:2px}
+.wd.future{opacity:.45}
+.welcome{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;border-style:dashed;border-color:var(--line-strong)}
+.welcome>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+.welcome-form{display:flex;gap:8px;flex:1 1 260px}
+.welcome-form .btn{flex:none}
+.adventure{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+.adv-copy{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+
+/* quests */
+.quests{display:flex;flex-direction:column;gap:10px}
+.quest{display:flex;align-items:center;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.quest:hover{border-color:color-mix(in srgb,var(--pc) 55%,transparent);background:rgba(255,255,255,.05)}
+.quest-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px;text-align:left;background:none;border:0;cursor:pointer;border-radius:inherit}
+.check{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--pc);color:transparent;transition:background .25s,color .25s,box-shadow .25s,transform .25s var(--ease)}
+.check .ic{width:16px;height:16px;stroke-width:2.6}
+.quest-main:hover .check{transform:scale(1.08);box-shadow:0 0 14px -2px var(--pc)}
+.quest.done .check{background:var(--pc);color:#0a0716;box-shadow:0 0 16px var(--pc)}
+.quest.done .quest-title{text-decoration:line-through;text-decoration-color:var(--fg-3);color:var(--fg-3)}
+.quest-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.quest-title{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.quest-meta{display:flex;gap:6px;flex-wrap:wrap}
+.rewards{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.rw{display:inline-flex;align-items:center;gap:4px;font:700 12.5px var(--font-hud);white-space:nowrap}
+.rw .ic{width:14px;height:14px}
+.rw.xp{color:var(--accent-2)}
+.rw.coin{color:var(--gold)}
+.rw.dmg{color:var(--pink)}
+.rw.big{font-size:15px}
+.rw.big .ic{width:18px;height:18px}
+.quest .del{margin-right:10px}
+.legend{display:flex;align-items:center;gap:8px}
+.legend .ic{width:15px;height:15px;color:var(--green);flex:none}
+.empty{padding:22px 8px;text-align:center;color:var(--fg-3)}
+.summary{flex-direction:row;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sum-item{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sum-item .big{font-size:26px}
+
+/* boss */
+.boss{background:radial-gradient(110% 120% at 100% 0%,rgba(255,95,200,.2),transparent 55%),linear-gradient(160deg,rgba(60,24,80,.55),rgba(21,16,48,.85));border-color:rgba(255,95,200,.3)}
+.boss-head{display:flex;gap:14px;align-items:center}
+.boss-icon{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:18px;color:var(--pink);background:rgba(255,95,200,.12);border:1px solid rgba(255,95,200,.4);box-shadow:0 0 28px -4px rgba(255,95,200,.6)}
+.boss-icon .ic{width:30px;height:30px}
+.boss-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.boss.slain .boss-icon{color:var(--green);border-color:rgba(110,231,168,.4);background:rgba(110,231,168,.1);box-shadow:none}
+.goal-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.goal{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-list{display:flex;flex-direction:column;gap:8px}
+.ms{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--fg);cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.ms:hover:not(:disabled){border-color:rgba(255,95,200,.5);background:rgba(255,95,200,.08)}
+.ms .check{--pc:var(--pink)}
+.ms.done .check{background:var(--pink);color:#0a0716;box-shadow:0 0 14px var(--pink)}
+.ms.done .ms-name{color:var(--fg-3);text-decoration:line-through}
+.ms:disabled{cursor:default}
+.ms-name{flex:1;font-weight:600}
+
+/* weekly chart, mini lists */
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0}
+.day .val{font:600 11px var(--font-hud);color:var(--fg-3);min-height:14px;font-variant-numeric:tabular-nums}
+.vbar{flex:1;width:100%;max-width:34px;display:flex;align-items:flex-end;border-radius:10px;background:rgba(155,107,255,.1);overflow:hidden}
+.vbar-fill{width:100%;height:0;min-height:3px;border-radius:10px;background:linear-gradient(0deg,#7c4dff,#c084ff);transition:height 1s var(--ease)}
+.day.today .vbar-fill{background:linear-gradient(0deg,#e060e0,#ff7ad4);box-shadow:0 0 16px rgba(255,95,200,.6)}
+.day .lab{font:700 11px var(--font-hud);color:var(--fg-3)}
+.day.today .lab{color:var(--pink)}
+.pathdot{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:14px;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent)}
+.mini-paths{display:flex;flex-direction:column;gap:6px}
+.mini-paths button{width:100%;display:grid;grid-template-columns:40px 92px 1fr;gap:12px;align-items:center;padding:8px;border-radius:14px;background:none;border:1px solid transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.mini-paths button:hover{background:rgba(255,255,255,.04);border-color:var(--line)}
+.mp-name{display:flex;flex-direction:column;font-weight:700;font-size:14px;line-height:1.2}
+.mp-name small{font:600 11px var(--font-hud);color:var(--fg-3);letter-spacing:.06em}
+.mini-paths .bar-fill{background:var(--pc);box-shadow:0 0 10px var(--pc)}
+.rank-line{font-size:15px}
+.rank-line b{font:800 26px var(--font-display);color:var(--accent-2);margin-right:6px}
+.mini-board{display:flex;flex-direction:column;gap:6px}
+.mini-board li,.ch-rows li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03)}
+.mini-board li.you,.ch-rows li.you{background:rgba(155,107,255,.16);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.pos{font:800 13px var(--font-hud);color:var(--fg-3);text-align:center}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pts{font:700 13px var(--font-hud);color:var(--accent-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* skills */
+.path-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.path-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:18px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:border-color .2s,background .2s,transform .2s var(--ease),box-shadow .2s}
+.path-card:hover{transform:translateY(-2px)}
+.path-card.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);box-shadow:0 0 26px -6px var(--pc)}
+.pc-name{font-weight:700;font-size:13.5px}
+.pc-lv{font:600 11px var(--font-hud);color:var(--fg-3);letter-spacing:.06em}
+.tree{border-color:color-mix(in srgb,var(--pc) 35%,transparent)}
+.tree-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tree-head>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nodes{display:flex;flex-direction:column;padding-top:4px}
+.node{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding-bottom:14px}
+.node::before{content:"";position:absolute;left:21px;top:46px;bottom:2px;width:2px;background:var(--line-strong)}
+.node:last-child::before{display:none}
+.node.on::before{background:var(--pc);box-shadow:0 0 10px var(--pc)}
+.node-dot{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface-2);color:var(--fg-3)}
+.node.on .node-dot{border-color:var(--pc);background:var(--pc);color:#0a0716;box-shadow:0 0 22px var(--pc)}
+.node.next .node-dot{border-color:var(--pc);color:var(--pc);animation:pulse 2.2s infinite}
+.node.off{opacity:.55}
+.node-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.node.on .node-card{border-color:color-mix(in srgb,var(--pc) 45%,transparent)}
+.node-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.node .bar-fill{background:var(--pc);box-shadow:0 0 10px var(--pc)}
+.view.enter .node{animation:rise .5s var(--ease) backwards;animation-delay:calc(var(--i)*70ms + 120ms)}
+
+/* squad */
+.squad-goal{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+.squad-goal>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}
+.board{display:flex;flex-direction:column;gap:8px}
+.board li{display:grid;grid-template-columns:26px 42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid transparent}
+.board li.you{background:rgba(155,107,255,.16);border-color:var(--line-strong)}
+.board li.top1 .pos{color:var(--gold);font-size:16px}
+.board li.top2 .pos{color:#d6d8f0;font-size:15px}
+.board li.top3 .pos{color:var(--coral);font-size:15px}
+.face{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font:800 16px var(--font-display);color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent)}
+.who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:var(--fg-3);font-size:12px}
+.board .pts{text-align:right;font-size:15px}
+.board .pts small{margin-left:3px;font-size:10.5px;color:var(--fg-3)}
+.challenges{display:flex;flex-direction:column;gap:12px}
+.challenge{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ch-rows{display:flex;flex-direction:column;gap:6px}
+.ch-rows li{grid-template-columns:22px minmax(70px,1fr) minmax(50px,.8fr) auto}
+
+/* profile */
+.name-edit{background:transparent;border:1px solid transparent;padding:4px 8px;margin-left:-8px;min-height:40px;font:700 22px var(--font-display);width:calc(100% + 8px)}
+.name-edit:hover{border-color:var(--line)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat-tile{padding:14px;gap:4px;border-radius:18px}
+.stat-tile b{font:700 20px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tier{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.tier-av{width:min(76px,100%);aspect-ratio:1}
+.tier.locked .tier-av{filter:grayscale(1) brightness(.55)}
+.tier.now{border-color:var(--accent-2);background:rgba(155,107,255,.14);box-shadow:0 0 28px -8px var(--accent)}
+.tier b{font-size:13px}
+.tier small{font:600 11px var(--font-hud);color:var(--fg-3);letter-spacing:.04em}
+.timeline{display:flex;flex-direction:column}
+.tl{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding-bottom:18px}
+.tl::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:linear-gradient(var(--line-strong),transparent)}
+.tl:last-child{padding-bottom:0}
+.tl:last-child::before{display:none}
+.tl-dot{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--surface-3);border:1px solid var(--line-strong);color:var(--tc,var(--accent-2))}
+.tl-dot .ic{width:17px;height:17px}
+.tl.k-level,.tl.k-ach,.tl.k-shop{--tc:var(--gold)}
+.tl.k-boss{--tc:var(--pink)}
+.tl.k-skill{--tc:var(--cyan)}
+.tl.k-quest{--tc:var(--green)}
+.tl.next .tl-dot{border-style:dashed;background:transparent}
+.tl>div{display:flex;flex-direction:column;min-width:0}
+.tl b{font-size:14px;overflow-wrap:anywhere}
+.tl small{color:var(--fg-3);font-size:12.5px}
+.tl-date{font:600 11.5px var(--font-hud);color:var(--fg-3);letter-spacing:.04em;padding-top:4px;white-space:nowrap}
+.shop-row{display:flex;align-items:center;gap:12px}
+.shop-row>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.shop-row small{font-size:12.5px}
+.eyebrow.gap{margin-top:4px}
+.auras{display:flex;flex-direction:column;gap:8px}
+.aura{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.swatch{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,color-mix(in srgb,var(--pc) 40%,#000));box-shadow:0 0 14px -2px var(--pc)}
+.a-name{flex:1;font-weight:600}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}
+.setting>div:first-child{display:flex;flex-direction:column;min-width:0}
+.setting small{font-size:12.5px}
+.setting+.setting{border-top:1px solid var(--line);padding-top:14px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.ach{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:rgba(255,255,255,.02);border:1px solid var(--line);opacity:.66}
+.ach.got{opacity:1;border-color:rgba(255,200,87,.38);background:linear-gradient(160deg,rgba(255,200,87,.12),rgba(155,107,255,.06))}
+.ach-ic{width:40px;height:40px;display:grid;place-items:center;margin-bottom:4px;border-radius:13px;background:var(--surface-3);color:var(--fg-3)}
+.ach.got .ach-ic{color:var(--gold);box-shadow:0 0 18px rgba(255,200,87,.35)}
+.ach b{font-size:14px}
+.ach small{color:var(--fg-3);font-size:12.5px;line-height:1.35}
+
+/* sheet and overlays */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(5,3,14,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .24s}
+.sheet.open .sheet-bg{opacity:1}
+.sheet-panel{position:relative;width:min(100%,520px);max-height:90vh;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line-strong);border-bottom:0;box-shadow:0 -24px 80px -10px var(--accent-glow);opacity:0;transform:translateY(28px);transition:transform .3s var(--ease),opacity .24s}
+.sheet.open .sheet-panel{opacity:1;transform:none}
+@media (min-width:640px){.sheet{align-items:center;padding:20px}.sheet-panel{border-radius:26px;border-bottom:1px solid var(--line-strong)}}
+.sheet-head{display:flex;align-items:center;gap:12px}
+.sheet-head>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span{font:600 12px var(--font-hud);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pchip input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0}
+.pchip span{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer;color:var(--fg-2);font:600 14px var(--font-body);text-transform:none;letter-spacing:0;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:all .2s}
+.pchip .ic{color:var(--pc)}
+.pchip input:checked+span{color:var(--fg);border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);box-shadow:0 0 18px -6px var(--pc)}
+.pchip input:focus-visible+span{outline:2px solid var(--accent-2);outline-offset:2px}
+.reward-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.reward-box .small{flex-basis:100%}
+.timer-box{display:flex;flex-direction:column;align-items:center;gap:14px}
+
+.celebrate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 60% at 50% 40%,rgba(155,107,255,.35),rgba(6,3,16,.92));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .26s}
+.celebrate.open{opacity:1;pointer-events:auto}
+.cel-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px;text-align:center;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+.cel-av{width:168px;height:168px;filter:drop-shadow(0 0 40px var(--accent));animation:bob 3s ease-in-out infinite}
+.cel-num{font:800 44px/1 var(--font-display);background:linear-gradient(90deg,#fff,var(--accent-2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cel-num.sm{font-size:24px;line-height:1.2}
+.cel-skull{width:110px;height:110px;display:grid;place-items:center;border-radius:50%;color:var(--green);background:rgba(110,231,168,.1);border:2px solid rgba(110,231,168,.5);box-shadow:0 0 50px rgba(110,231,168,.4)}
+.cel-skull .ic{width:56px;height:56px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+.fx{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:70;pointer-events:none}
+.floatxp{position:absolute;left:0;bottom:0;font:800 30px var(--font-display);color:#fff;white-space:nowrap;text-shadow:0 0 24px var(--accent),0 0 6px var(--accent-2);animation:floatUp 1.4s ease-out forwards}
+.toasts{position:fixed;left:16px;right:16px;top:calc(68px + env(safe-area-inset-top,0px));z-index:75;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;max-width:min(100%,420px);padding:11px 16px;border-radius:16px;font-size:14px;font-weight:600;background:rgba(32,25,74,.96);border:1px solid var(--line-strong);box-shadow:0 12px 36px rgba(0,0,0,.5),0 0 28px -4px var(--accent-glow);animation:toastIn .35s var(--ease);transition:opacity .3s,transform .3s}
+.toast .ic{color:var(--accent-2)}
+.toast.out{opacity:0;transform:translateY(-8px)}
+.tpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:9px 16px;border-radius:999px;cursor:pointer;background:var(--surface-3);border:1px solid var(--accent);box-shadow:0 0 28px var(--accent-glow);font:600 13px var(--font-hud)}
+.tpill .ic{color:var(--accent-2);width:17px;height:17px}
+.tpill b{font-variant-numeric:tabular-nums;font-size:14px}
+.tpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2)}
+@media (min-width:960px){
+  .toasts{top:24px;left:calc(260px + 16px)}
+  .tpill{left:auto;right:28px;transform:none;bottom:28px}
+  .fx{bottom:120px;left:calc(50% + 130px)}
+}
+
+/* narrow phones */
+@media (max-width:420px){
+  .hero{gap:14px;padding:16px}
+  .av-wrap{width:88px;height:88px}
+  .mini-paths button{grid-template-columns:40px 80px 1fr}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .path-card{padding:12px 2px}
+  .pc-name{font-size:12.5px}
+  .adventure .ring{--s:88px!important}
+  .board li{grid-template-columns:22px 38px minmax(0,1fr) auto;gap:10px;padding:9px 10px}
+  .face{width:38px;height:38px}
+  .tiers{gap:6px}
+  .tier{padding:10px 4px}
+  .ch-rows li{grid-template-columns:20px minmax(0,1fr) auto}
+  .ch-rows .bar{display:none}
+  .welcome-form{flex-wrap:wrap}
+  .welcome-form input{flex:1 1 140px}
+}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lqMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#ff5fc8"/></linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-quests" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></symbol>
+  <symbol id="i-skills" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5L6 16.8M12 11.5l6 5.3"/></symbol>
+  <symbol id="i-squad" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.5.3 1.2 1 2 2 2.3C10.5 8 11 5.5 12 3z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6c-.4-1-1.4-1.6-2.6-1.6-1.5 0-2.6.8-2.6 2s1 1.6 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.2 0-2.2-.6-2.6-1.6M12 6.5V8M12 16v1.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0V4z"/><path d="M7.5 6H4.5c0 3 1.2 4.5 3.2 4.8M16.5 6h3c0 3-1.2 4.5-3.2 4.8M12 13.5V17M8.5 20h7M10 17h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.5 4.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z"/><path d="M14.5 6.5l3 3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.3 8 4.8 4.5 5v13c3.5-.2 5.8.3 7.5 1.5 1.7-1.2 4-1.7 7.5-1.5V5c-3.5-.2-5.8.3-7.5 1.5zM12 6.5v13"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3.5c-4.4 0-7.5 3-7.5 7 0 2.4 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.9 3-5.3 0-4-3.1-7-7.5-7z"/><circle cx="9.3" cy="11.2" r="1.3"/><circle cx="14.7" cy="11.2" r="1.3"/><path d="M10.5 19v-2.2M13.5 19v-2.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18h16M4.5 8l4 4 3.5-6 3.5 6 4-4-1.5 10h-13L4.5 8z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h11l-2 3.5 2 3.5H5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail" aria-label="Main navigation">
+    <button class="brand" data-act="go" data-tab="home" aria-label="LIFEQUEST home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7L4 23V9z" fill="url(#lqMark)"/><path d="M17.5 7l-6 10h4.2l-1.2 8 6-10h-4.2z" fill="#fff"/></svg><span>LIFEQUEST</span>
+    </button>
+    <nav class="rail-nav">
+      <button class="nav-btn" data-nav="home" data-act="go" data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+      <button class="nav-btn" data-nav="quests" data-act="go" data-tab="quests"><svg class="ic" aria-hidden="true"><use href="#i-quests"/></svg><span>Quests</span></button>
+      <button class="nav-btn" data-nav="skills" data-act="go" data-tab="skills"><svg class="ic" aria-hidden="true"><use href="#i-skills"/></svg><span>Skills</span></button>
+      <button class="nav-btn" data-nav="squad" data-act="go" data-tab="squad"><svg class="ic" aria-hidden="true"><use href="#i-squad"/></svg><span>Squad</span></button>
+      <button class="nav-btn" data-nav="profile" data-act="go" data-tab="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
+    </nav>
+    <div id="railProfile" class="rail-profile"></div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button class="brand" data-act="go" data-tab="home" aria-label="LIFEQUEST home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7L4 23V9z" fill="url(#lqMark)"/><path d="M17.5 7l-6 10h4.2l-1.2 8 6-10h-4.2z" fill="#fff"/></svg><span>LIFEQUEST</span>
+      </button>
+      <div class="top-chips">
+        <span class="chip-stat fire" title="Day streak"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><span id="chipStreak">0</span></span>
+        <span class="chip-stat gold" title="Coins"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span id="chipCoins">0</span></span>
+      </div>
+    </header>
+    <main class="main"><div id="view" class="view"></div></main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Main navigation">
+  <button class="nav-btn" data-nav="home" data-act="go" data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+  <button class="nav-btn" data-nav="quests" data-act="go" data-tab="quests"><svg class="ic" aria-hidden="true"><use href="#i-quests"/></svg><span>Quests</span></button>
+  <button class="nav-btn" data-nav="skills" data-act="go" data-tab="skills"><svg class="ic" aria-hidden="true"><use href="#i-skills"/></svg><span>Skills</span></button>
+  <button class="nav-btn" data-nav="squad" data-act="go" data-tab="squad"><svg class="ic" aria-hidden="true"><use href="#i-squad"/></svg><span>Squad</span></button>
+  <button class="nav-btn" data-nav="profile" data-act="go" data-tab="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
+</nav>
+
+<button id="timerPill" class="tpill" data-act="topen" hidden></button>
+<div id="sheet" class="sheet" hidden></div>
+<div id="celebrate" class="celebrate"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="fx" class="fx" aria-hidden="true"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+/* ===== helpers ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const pad = n => String(n).padStart(2, '0');
+const DAY = 86400000;
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const keyToDate = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
+const addDays = (k, n) => { const d = keyToDate(k); d.setDate(d.getDate() + n); return ymd(d); };
+const dayKey = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return ymd(d); };
+const diffDays = (a, b) => Math.round((keyToDate(b) - keyToDate(a)) / DAY);
+const weekdayIndex = () => (new Date().getDay() + 6) % 7;
+const weekKey = () => addDays(dayKey(), -weekdayIndex());
+const iso = (off = 0) => new Date(Date.now() + off * DAY).toISOString();
+const rid = () => Math.random().toString(36).slice(2, 8);
+
+/* ===== content ===== */
+const PATHS = {
+  coder: { name: 'Coder', color: 'var(--cyan)', icon: 'code', tag: 'Ship code. Squash bugs.', unit: 'solved', nodes: [
+    ['Syntax Initiate', 'Your first programs compile and run.'],
+    ['Loop Wrangler', 'Repetition and logic bend to your will.'],
+    ['Bug Hunter', 'You read stack traces like a detective.'],
+    ['Algorithm Adept', 'Complexity is a tool, not a threat.'],
+    ['System Architect', 'You design things that last.']] },
+  athlete: { name: 'Athlete', color: 'var(--coral)', icon: 'dumbbell', tag: 'Build a body that keeps up.', unit: 'workouts', nodes: [
+    ['First Steps', 'You showed up. That is the hard part.'],
+    ['Iron Habit', 'Training is part of your week now.'],
+    ['Endurance Engine', 'Your legs agree to go further.'],
+    ['Peak Form', 'Strength and stamina in balance.'],
+    ['Titan', 'Your routine runs on autopilot.']] },
+  creator: { name: 'Creator', color: 'var(--pink)', icon: 'brush', tag: 'Make things that did not exist.', unit: 'creations', nodes: [
+    ['Blank Canvas', 'Every project starts empty.'],
+    ['Spark of Craft', 'Ideas turn into finished pieces.'],
+    ['Style Finder', 'People can tell it is yours.'],
+    ['Portfolio Maker', 'Your best work sits in one place.'],
+    ['Visionary', 'You set the direction for others.']] },
+  scholar: { name: 'Scholar', color: 'var(--green)', icon: 'book', tag: 'Learn on purpose.', unit: 'sessions', nodes: [
+    ['Curious Mind', 'You ask better questions.'],
+    ['Note Taker', 'What you learn sticks.'],
+    ['Deep Focus', 'Long sessions without drifting.'],
+    ['Knowledge Weaver', 'You connect ideas across fields.'],
+    ['Sage', 'You can teach what you know.']] }
+};
+const PATH_KEYS = Object.keys(PATHS);
+const NODE_AT = [0, 150, 400, 800, 1400];
+const TIERS = [
+  { name: 'Wanderer', from: 1 }, { name: 'Pathfinder', from: 4 },
+  { name: 'Vanguard', from: 7 }, { name: 'Archon', from: 10 }];
+const AURAS = {
+  violet: { name: 'Violet Core', cost: 0, a: '#9b6bff', b: '#3b2a8f', eye: '#efe6ff' },
+  ember: { name: 'Ember', cost: 150, a: '#ff8a5b', b: '#8f2a3b', eye: '#fff0d6' },
+  aqua: { name: 'Aqua Drift', cost: 150, a: '#4fd8ff', b: '#1d4b8f', eye: '#dcfaff' },
+  rose: { name: 'Rose Quartz', cost: 200, a: '#ff5fc8', b: '#7a1f8f', eye: '#ffe0f4' }
+};
+const BOSSES = [
+  { name: 'The Procrastination Dragon', hp: 800, blurb: 'Feeds on "I will start tomorrow."' },
+  { name: 'Lord Distraction', hp: 800, blurb: 'Lives inside your notifications.' },
+  { name: 'The Scroll Wraith', hp: 800, blurb: 'Drains hours and leaves nothing.' }];
+const MILESTONES = ['Plan the work', 'Build the core', 'Polish and test', 'Ship it'];
+const UNIT = { xp: 'XP', quests: 'quests', coder: 'solved', athlete: 'workouts', creator: 'creations', scholar: 'sessions' };
+const SQUAD_GOAL = 3800;
+const KEY = 'lifequest.v3';
+
+const ACH = [
+  { id: 'first', name: 'First Step', desc: 'Clear your first quest', icon: 'check', p: s => [s.stats.done, 1] },
+  { id: 'streak3', name: 'Streak Starter', desc: 'Reach a 3-day streak', icon: 'flame', p: s => [s.bestStreak, 3] },
+  { id: 'streak7', name: 'Week Warrior', desc: 'Reach a 7-day streak', icon: 'flame', p: s => [s.bestStreak, 7] },
+  { id: 'streak14', name: 'Fortnight Focus', desc: 'Reach a 14-day streak', icon: 'flame', p: s => [s.bestStreak, 14] },
+  { id: 'verified5', name: 'Trusted Hero', desc: 'Clear 5 verified quests', icon: 'shield', p: s => [s.stats.verified, 5] },
+  { id: 'quests25', name: 'Quest Machine', desc: 'Clear 25 quests', icon: 'quests', p: s => [s.stats.done, 25] },
+  { id: 'lv5', name: 'Rising Hero', desc: 'Reach Level 5', icon: 'bolt', p: s => [s.level, 5] },
+  { id: 'lv10', name: 'Archon Rising', desc: 'Reach Level 10', icon: 'crown', p: s => [s.level, 10] },
+  { id: 'boss1', name: 'Boss Slayer', desc: 'Defeat a weekly boss', icon: 'skull', p: s => [s.stats.bosses, 1] },
+  { id: 'paths', name: 'Four Paths', desc: 'Unlock 2 nodes in every path', icon: 'skills', p: s => [PATH_KEYS.filter(k => unlockedN(k) >= 2).length, 4] },
+  { id: 'focus', name: 'Deep Work', desc: 'Log 120 focus minutes', icon: 'timer', p: s => [s.stats.focus, 120] },
+  { id: 'rival', name: 'Squad Leader', desc: 'Start a squad challenge', icon: 'squad', p: s => [s.stats.challenges, 1] }
+];
+
+/* ===== state ===== */
+let S;
+const UI = { tab: 'home', qTab: 'daily', qPath: 'all', skill: 'coder', lb: 'week', tlAll: false, resetAsk: false };
+const CEL = [];
+
+const mkQuest = (title, path, period, xp, verify, o = {}) => ({
+  id: 'q' + rid(), title, path, period, xp, coins: Math.max(5, Math.round(xp / 4)), verify,
+  minutes: o.minutes || 0, target: o.target || 1, progress: 0, done: false, hint: o.hint || '', custom: !!o.custom, mode: ''
+});
+const defaultQuests = () => [
+  mkQuest('Solve a coding problem', 'coder', 'daily', 60, 'proof', { hint: 'Link or name of the problem you solved' }),
+  mkQuest('Study for 30 minutes', 'scholar', 'daily', 50, 'timer', { minutes: 30 }),
+  mkQuest('Do 20 push-ups', 'athlete', 'daily', 25, 'proof', { hint: 'How many reps did you finish?' }),
+  mkQuest('Take a 10-minute walk', 'athlete', 'daily', 20, 'timer', { minutes: 10 }),
+  mkQuest('Sketch for 15 minutes', 'creator', 'daily', 35, 'timer', { minutes: 15 }),
+  mkQuest('Drink 8 glasses of water', 'athlete', 'daily', 20, 'self'),
+  mkQuest('Ship a small feature', 'coder', 'weekly', 140, 'proof', { hint: 'Link to the commit, demo or write-up' }),
+  mkQuest('Complete 4 workouts', 'athlete', 'weekly', 160, 'proof', { target: 4, hint: 'Which workout did you do?' }),
+  mkQuest('Publish one creation', 'creator', 'weekly', 120, 'proof', { hint: 'Link to what you published' }),
+  mkQuest('Read 3 chapters', 'scholar', 'weekly', 120, 'timer', { target: 3, minutes: 20 })
+];
+const defaultFriends = since => [
+  { id: 'f1', name: 'Aria Chen', path: 'coder', pace: 104, base: 1500, since },
+  { id: 'f2', name: 'Kabir Rao', path: 'athlete', pace: 82, base: 1300, since },
+  { id: 'f3', name: 'Mira Solis', path: 'creator', pace: 68, base: 900, since },
+  { id: 'f4', name: 'Dev Anand', path: 'scholar', pace: 118, base: 1900, since },
+  { id: 'f5', name: 'Zoe Park', path: 'coder', pace: 52, base: 600, since }
+];
+const defaultChallenges = () => [
+  { id: 'c1', title: 'Who can solve the most coding problems this week?', metric: 'coder', seed: 0.35 },
+  { id: 'c2', title: 'Weekly XP showdown', metric: 'xp', seed: 0.6 }
+];
+const newBoss = idx => ({ idx, goal: 'Finish a mini-project', dmg: 0, steps: [false, false, false, false], slain: false });
+
+function baseState() {
+  return {
+    v: 1, name: 'Traveler', created: dayKey(), level: 1, xp: 0, totalXp: 0, coins: 0, streak: 0, bestStreak: 0,
+    lastActive: '', freezes: 0, aura: 'violet', auras: ['violet'], pathXp: { coder: 0, athlete: 0, creator: 0, scholar: 0 },
+    quests: defaultQuests(), dayKey: dayKey(), weekKey: weekKey(), log: [], perfect: {}, boss: newBoss(0),
+    friends: [], challenges: [], achievements: {}, timeline: [],
+    stats: { done: 0, verified: 0, bosses: 0, focus: 0, challenges: 0 }, recommender: { feedback: {}, skips: 0, accepts: 0 }, settings: { demo: false }, welcome: true
+  };
+}
+function sampleState() {
+  const s = baseState();
+  s.created = dayKey(-20);
+  s.level = 4; s.xp = 720; s.totalXp = 3120; s.coins = 370; s.streak = 9; s.bestStreak = 9; s.lastActive = dayKey(-1);
+  s.pathXp = { coder: 820, athlete: 540, creator: 260, scholar: 700 };
+  s.stats = { done: 42, verified: 19, bosses: 2, focus: 640, challenges: 0 };
+  s.friends = defaultFriends(s.created);
+  const days = [[-6, [['coder', 60], ['scholar', 50], ['athlete', 25]]], [-5, [['scholar', 50], ['creator', 35], ['athlete', 20]]],
+    [-4, [['coder', 60], ['athlete', 20]]], [-3, [['coder', 60], ['scholar', 50], ['creator', 35], ['athlete', 45]]],
+    [-2, [['scholar', 50], ['athlete', 20], ['coder', 60]]], [-1, [['coder', 60], ['creator', 35], ['scholar', 50]]]];
+  days.forEach(([off, list]) => list.forEach(([p, x]) => s.log.push({ d: dayKey(off), p, x, k: 'quest' })));
+  s.boss.dmg = 420; s.boss.steps = [true, false, false, false];
+  s.quests.find(q => q.title.startsWith('Drink')).done = true;
+  s.quests.find(q => q.title.startsWith('Drink')).doneDay = dayKey();
+  s.quests.find(q => q.title.startsWith('Drink')).mode = 'self';
+  s.quests.find(q => q.title.startsWith('Complete 4')).progress = 2;
+  const ev = (off, k, title, detail) => ({ t: iso(off), k, title, detail });
+  s.timeline = [
+    ev(-20, 'start', 'Began the quest', 'Character created'),
+    ev(-18, 'ach', 'Unlocked First Step', 'Clear your first quest'),
+    ev(-16, 'level', 'Reached Level 2', ''),
+    ev(-14, 'skill', 'Unlocked Loop Wrangler', 'Coder path'),
+    ev(-11, 'boss', 'Defeated The Scroll Wraith', '+250 XP, +100 coins'),
+    ev(-9, 'level', 'Reached Level 3', ''),
+    ev(-5, 'quest', 'Cleared: Publish one creation', 'Creator, +120 XP, verified'),
+    ev(-4, 'boss', 'Defeated The Procrastination Dragon', '+250 XP, +100 coins'),
+    ev(-3, 'level', 'Reached Level 4', 'Evolved into Pathfinder'),
+    ev(-2, 'ach', 'Unlocked Week Warrior', 'Reach a 7-day streak')
+  ];
+  return s;
+}
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!save.warned) { save.warned = true; toast('Browser storage is blocked, so progress will not be saved.', 'flame'); } } }
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (!raw) return null; const o = JSON.parse(raw); return o && o.v === 1 ? o : null; }
+  catch (e) { return null; }
+}
+
+/* ===== derived values ===== */
+const need = l => 600 + 100 * l;
+function levelFor(total) { let l = 1, r = total; while (r >= need(l)) { r -= need(l); l++; } return l; }
+function unlockedN(p) { const x = (S.pathXp && S.pathXp[p]) || 0; return NODE_AT.filter(t => x >= t).length; }
+const bonusOf = p => 1 + 0.03 * (unlockedN(p) - 1);
+const tierOf = l => { let t = 0; TIERS.forEach((x, i) => { if (l >= x.from) t = i; }); return t; };
+const bossOf = () => BOSSES[S.boss.idx % BOSSES.length];
+const weekXp = () => S.log.filter(e => e.d >= weekKey()).reduce((a, e) => a + e.x, 0);
+const weekCount = p => S.log.filter(e => e.k === 'quest' && e.d >= weekKey() && (!p || e.p === p)).length;
+const daysLeft = () => 7 - weekdayIndex();
+const topPath = () => PATH_KEYS.slice().sort((a, b) => S.pathXp[b] - S.pathXp[a])[0];
+const friendWeek = f => Math.round(f.pace * (weekdayIndex() + 1));
+const friendTotal = f => f.base + Math.round(f.pace * 0.9 * Math.max(0, diffDays(f.since || S.created, dayKey())));
+const xpFor = (q, mode) => Math.round((q.target > 1 ? q.xp / q.target : q.xp) * (mode === 'verified' ? 1 : 0.6) * bonusOf(q.path));
+const coinsFor = (q, mode) => Math.round((q.target > 1 ? q.coins / q.target : q.coins) * (mode === 'verified' ? 1 : 0.6));
+
+function board(kind) {
+  const rows = S.friends.map(f => ({ id: f.id, name: f.name, path: f.path, level: levelFor(friendTotal(f)), xp: kind === 'week' ? friendWeek(f) : friendTotal(f) }));
+  rows.push({ id: 'me', name: S.name, path: topPath(), level: S.level, xp: kind === 'week' ? weekXp() : S.totalXp, you: true });
+  rows.sort((a, b) => b.xp - a.xp);
+  return rows;
+}
+function challengeRows(c) {
+  const wd = weekdayIndex();
+  const rows = S.friends.map(f => {
+    const k = c.metric === 'xp' ? 1 : c.metric === 'quests' ? 1 / 32 : (f.path === c.metric ? 1 / 55 : 1 / 140);
+    return { id: f.id, name: f.name, path: f.path, score: Math.round(f.pace * k * (wd + 1) * (0.85 + c.seed * 0.3)) };
+  });
+  const mine = c.metric === 'xp' ? weekXp() : weekCount(c.metric === 'quests' ? null : c.metric);
+  rows.push({ id: 'me', name: S.name, you: true, path: null, score: mine });
+  rows.sort((a, b) => b.score - a.score);
+  return rows;
+}
+
+/* ===== game logic ===== */
+function addEvent(k, title, detail) {
+  S.timeline.push({ t: new Date().toISOString(), k, title, detail: detail || '' });
+  if (S.timeline.length > 120) S.timeline.splice(0, S.timeline.length - 120);
+}
+function touchStreak() {
+  const t = dayKey();
+  if (S.lastActive === t) return;
+  S.streak = S.lastActive === dayKey(-1) ? S.streak + 1 : 1;
+  S.lastActive = t;
+  S.bestStreak = Math.max(S.bestStreak, S.streak);
+  if (S.streak > 1) toast(S.streak + '-day streak. Keep it burning.', 'flame');
+}
+function checkBoss() {
+  const B = bossOf();
+  if (!S.boss.slain && S.boss.dmg >= B.hp) {
+    S.boss.slain = true; S.boss.dmg = B.hp; S.stats.bosses++; S.coins += 100;
+    addEvent('boss', 'Defeated ' + B.name, '+250 XP, +100 coins');
+    CEL.push({ type: 'boss', name: B.name });
+    gain(250, null, 'bonus');
+  }
+}
+function gain(xp, path, kind) {
+  S.log.push({ d: dayKey(), p: path || null, x: xp, k: kind });
+  if (S.log.length > 400) S.log.splice(0, S.log.length - 400);
+  S.totalXp += xp; S.xp += xp;
+  if (path) {
+    const before = unlockedN(path);
+    S.pathXp[path] += xp;
+    const after = unlockedN(path);
+    for (let i = before; i < after; i++) {
+      const nm = PATHS[path].nodes[i][0];
+      addEvent('skill', 'Unlocked ' + nm, PATHS[path].name + ' path');
+      toast('Skill unlocked: ' + nm, 'skills');
+    }
+  }
+  while (S.xp >= need(S.level)) {
+    S.xp -= need(S.level); S.level++;
+    const t0 = tierOf(S.level - 1), t1 = tierOf(S.level);
+    addEvent('level', 'Reached Level ' + S.level, t1 > t0 ? 'Evolved into ' + TIERS[t1].name : '');
+    CEL.push({ type: 'level', level: S.level, evolved: t1 > t0 });
+  }
+  if (kind === 'quest' || kind === 'boss') touchStreak();
+  if (kind === 'quest' && !S.boss.slain) { S.boss.dmg += Math.round(xp * 0.5); checkBoss(); }
+}
+function checkAch(silent) {
+  ACH.forEach((a, i) => {
+    if (S.achievements[a.id]) return;
+    const pr = a.p(S);
+    if (pr[0] >= pr[1]) {
+      S.achievements[a.id] = silent ? iso(-(4 + i * 2)) : new Date().toISOString();
+      if (!silent) { S.coins += 20; addEvent('ach', 'Unlocked ' + a.name, a.desc); toast('Achievement: ' + a.name, 'trophy'); }
+    }
+  });
+}
+function finishQuest(q, mode) {
+  const xp = xpFor(q, mode), coins = coinsFor(q, mode);
+  q.progress = (q.progress || 0) + 1; q.mode = mode;
+  const complete = q.progress >= q.target;
+  if (complete) { q.done = true; q.doneDay = dayKey(); S.stats.done++; if (mode === 'verified') S.stats.verified++; if (S.recommender && S.recommender.feedback && S.recommender.feedback[q.id]) S.recommender.feedback[q.id].completed = (S.recommender.feedback[q.id].completed || 0) + 1; }
+  if (q.verify === 'timer' && mode === 'verified') S.stats.focus += q.minutes;
+  S.coins += coins;
+  gain(xp, q.path, 'quest');
+  if (complete && (q.period === 'weekly' || q.xp >= 100)) addEvent('quest', 'Cleared: ' + q.title, PATHS[q.path].name + ', +' + xp + ' XP' + (mode === 'verified' ? ', verified' : ''));
+  if (complete && q.period === 'daily') {
+    const d = S.quests.filter(x => x.period === 'daily');
+    if (d.length && d.every(x => x.done) && !S.perfect[dayKey()]) {
+      S.perfect[dayKey()] = 1; S.coins += 20; gain(50, null, 'bonus');
+      toast('Perfect day: +50 XP bonus', 'star');
+    }
+  }
+  checkAch();
+  save(); render(); floatXp(xp);
+  toast(complete ? 'Quest cleared. +' + xp + ' XP, +' + coins + ' coins' : 'Logged ' + q.progress + '/' + q.target + '. +' + xp + ' XP', complete ? 'check' : 'bolt');
+  flushCEL();
+}
+function doMilestone(i) {
+  const b = S.boss;
+  if (b.slain || b.steps[i]) return;
+  b.steps[i] = true; b.dmg = Math.min(bossOf().hp, b.dmg + 150); S.coins += 15;
+  addEvent('boss', 'Milestone: ' + MILESTONES[i], bossOf().name + ' took 150 damage');
+  gain(40, null, 'boss'); checkBoss(); checkAch();
+  save(); render(); floatXp(40); toast('Direct hit. 150 damage dealt.', 'skull'); flushCEL();
+}
+function addQuest(o) {
+  const q = mkQuest(o.title, o.path, o.period, o.xp, o.verify, { minutes: o.minutes, hint: o.verify === 'proof' ? 'Short note or link proving you did it' : '', custom: true });
+  S.quests.push(q); save(); render(); toast('Quest added', 'plus');
+}
+function rollover() {
+  const today = dayKey();
+  if (S.dayKey !== today) {
+    S.quests.forEach(q => { if (q.period === 'daily') { q.done = false; q.progress = 0; q.mode = ''; } });
+    S.dayKey = today;
+    if (S.lastActive) {
+      const gap = diffDays(S.lastActive, today);
+      if (gap > 1) {
+        const missed = gap - 1;
+        if (S.freezes >= missed) { S.freezes -= missed; S.lastActive = dayKey(-1); toast('Streak freeze used. Your streak survives.', 'shield'); }
+        else if (S.streak > 0) { S.streak = 0; toast('Streak ended. Start a new one today.', 'flame'); }
+      }
+    }
+  }
+  if (S.weekKey !== weekKey()) {
+    S.weekKey = weekKey();
+    S.quests.forEach(q => { if (q.period === 'weekly') { q.done = false; q.progress = 0; q.mode = ''; } });
+    S.boss = newBoss(S.boss.idx + 1);
+    toast('A new weekly boss has arrived.', 'skull');
+  }
+}
+
+/* ===== view helpers ===== */
+let uid = 0;
+const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+const dateStr = () => new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const shortDate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const clock = s => { s = Math.max(0, Math.ceil(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+const barHTML = (key, pct, cls = '') => `<div class="bar ${cls}"><div class="bar-fill" data-key="${key}" data-to="${clamp(pct, 0, 100).toFixed(2)}"></div></div>`;
+function ringHTML(key, frac, label, o = {}) {
+  const size = o.size || 92, stroke = o.stroke || 8, color = o.color || 'var(--accent)';
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, h = size / 2;
+  return `<div class="ring" style="--s:${size}px;--pc:${color}"><svg viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle class="ring-bg" cx="${h}" cy="${h}" r="${r}" stroke-width="${stroke}"/>
+    <circle class="ring-fg" cx="${h}" cy="${h}" r="${r}" stroke-width="${stroke}" stroke-dasharray="${c}" style="stroke-dashoffset:${c}" data-c="${c}" data-key="${key}" data-to="${clamp(frac, 0, 1).toFixed(3)}" transform="rotate(-90 ${h} ${h})"/></svg>
+    <div class="ring-label">${label}</div></div>`;
+}
+function avatar(tier, auraId) {
+  const A = AURAS[auraId] || AURAS.violet, id = 'av' + (++uid);
+  return `<svg viewBox="0 0 120 120" class="avatar" role="img" aria-label="Your character">
+  <defs>
+    <radialGradient id="${id}g" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="${A.a}" stop-opacity=".6"/><stop offset="1" stop-color="${A.a}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.a}"/><stop offset="1" stop-color="${A.b}"/></linearGradient>
+    <clipPath id="${id}k"><circle cx="60" cy="60" r="57"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="#120c2b"/>
+  <circle cx="60" cy="60" r="57" fill="url(#${id}g)"/>
+  <g clip-path="url(#${id}k)">
+    ${tier >= 1 ? `<circle cx="60" cy="54" r="40" fill="none" stroke="${A.a}" stroke-opacity=".4" stroke-width="1.5"/>` : ''}
+    ${tier >= 2 ? `<circle cx="60" cy="54" r="49" fill="none" stroke="${A.a}" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 5"/>` : ''}
+    <path d="M60 28C42 28 30 41 30 58C30 67 33 73 36 78C26 83 20 93 18 112L102 112C100 93 94 83 84 78C87 73 90 67 90 58C90 41 78 28 60 28Z" fill="url(#${id}c)"/>
+    <path d="M31 60C31 42 43 29.5 60 29.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="60" cy="59" rx="17" ry="19.5" fill="#0b0719"/>
+    <ellipse cx="53" cy="59" rx="3" ry="4.2" fill="${A.eye}"/><ellipse cx="67" cy="59" rx="3" ry="4.2" fill="${A.eye}"/>
+    <path d="M60 94l5 6-5 9-5-9z" fill="${A.eye}" opacity=".92"/>
+    ${tier >= 2 ? `<circle cx="36" cy="90" r="4" fill="${A.eye}" opacity=".9"/><circle cx="84" cy="90" r="4" fill="${A.eye}" opacity=".9"/>` : ''}
+    ${tier >= 3 ? `<path d="M47 33l3-11 7 8 3-10 3 10 7-8 3 11" fill="none" stroke="#ffc857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="30" r="1.8" fill="${A.eye}"/><circle cx="98" cy="40" r="1.4" fill="${A.eye}"/><circle cx="16" cy="62" r="1.2" fill="${A.eye}"/>` : ''}
+  </g>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="${A.a}" stroke-opacity=".7" stroke-width="1.5"/>
+</svg>`;
+}
+function pathTag(k) { const p = PATHS[k]; return `<span class="tag" style="--pc:${p.color}">${ic(p.icon)}${p.name}</span>`; }
+
+function questRow(q) {
+  const p = PATHS[q.path];
+  const v = q.verify === 'timer' ? q.minutes + ' min focus' : q.verify === 'proof' ? 'Proof' : 'Self-report';
+  const vi = q.verify === 'timer' ? 'timer' : q.verify === 'proof' ? 'shield' : 'check';
+  const unit = q.target > 1 ? Math.round(q.xp / q.target) : q.xp;
+  const done = q.done ? `<span class="tag ${q.mode === 'verified' ? 'ok' : 'mute'}">${q.mode === 'verified' ? ic('shield') + 'Verified' : 'Self-reported'}</span>` : `<span class="tag mute">${ic(vi)}${v}</span>`;
+  return `<li class="quest ${q.done ? 'done' : ''}" style="--pc:${p.color}">
+    <button class="quest-main" data-act="quest" data-id="${q.id}" aria-label="${q.done ? 'Cleared' : 'Open'}: ${esc(q.title)}">
+      <span class="check">${ic('check')}</span>
+      <span class="quest-body">
+        <span class="quest-title">${esc(q.title)}</span>
+        <span class="quest-meta">${pathTag(q.path)}${done}${q.target > 1 ? `<span class="tag mute">${q.progress}/${q.target} logged</span>` : ''}</span>
+      </span>
+      <span class="rewards"><span class="rw xp">${ic('bolt')}${q.target > 1 ? unit + ' ea' : unit}</span><span class="rw coin">${ic('coin')}${q.target > 1 ? Math.round(q.coins / q.target) : q.coins}</span></span>
+    </button>
+    ${q.custom ? `<button class="icon-btn del" data-act="delquest" data-id="${q.id}" aria-label="Remove quest ${esc(q.title)}">${ic('x')}</button>` : ''}
+  </li>`;
+}
+function bossCard(full) {
+  const b = S.boss, B = bossOf(), left = Math.max(0, B.hp - b.dmg);
+  const ms = full ? `<ul class="ms-list">${MILESTONES.map((m, i) => `<li><button class="ms ${b.steps[i] ? 'done' : ''}" data-act="ms" data-i="${i}" ${b.steps[i] || b.slain ? 'disabled' : ''}>
+      <span class="check">${ic('check')}</span><span class="ms-name">${m}</span><span class="rw dmg">${ic('skull')}150 dmg</span></button></li>`).join('')}</ul>` : '';
+  return `<section class="card boss ${b.slain ? 'slain' : ''}">
+    <div class="boss-head"><div class="boss-icon">${ic('skull')}</div>
+      <div class="boss-copy"><p class="eyebrow">Weekly boss${b.slain ? '' : ' / ' + daysLeft() + (daysLeft() === 1 ? ' day' : ' days') + ' left'}</p>
+        <h3 class="h3">${B.name}</h3><p class="muted small">${b.slain ? 'Defeated. A new boss arrives on Monday.' : esc(B.blurb)}</p></div></div>
+    <div class="goal-line"><span class="eyebrow">Your goal</span><span class="goal">${esc(b.goal)}</span>${full && !b.slain ? `<button class="link" data-act="bossedit">Edit</button>` : ''}</div>
+    ${barHTML('boss', left / B.hp * 100, 'hp')}
+    <div class="bar-meta"><span>${fmt(left)} / ${fmt(B.hp)} HP</span><span>Defeat reward: 250 XP + 100 coins</span></div>
+    ${ms}
+    ${full ? '' : `<button class="btn ghost sm" data-act="go" data-tab="quests" data-qtab="weekly">Fight the boss ${ic('chev')}</button>`}
+  </section>`;
+}
+
+/* ===== Home ===== */
+function weekDots() {
+  const start = weekKey(), today = dayKey(), labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  return labels.map((l, i) => {
+    const k = addDays(start, i), on = S.log.some(e => e.d === k);
+    return `<span class="wd ${on ? 'on' : ''} ${k === today ? 'today' : ''} ${k > today ? 'future' : ''}" title="${k}">${l}</span>`;
+  }).join('');
+}
+function last7() {
+  const out = [];
+  for (let i = -6; i <= 0; i++) {
+    const k = dayKey(i);
+    out.push({ key: k, label: ['S', 'M', 'T', 'W', 'T', 'F', 'S'][keyToDate(k).getDay()], xp: S.log.filter(e => e.d === k).reduce((a, e) => a + e.x, 0), today: i === 0 });
+  }
+  return out;
+}
+
+/* ===== adaptive recommendation engine =====
+   A transparent, local heuristic recommender. It adapts from quest choices and
+   completion history; it does not call a remote model or claim trained ML. */
+function recommendationData() {
+  if (!S.recommender || typeof S.recommender !== 'object') S.recommender = { feedback: {}, skips: 0, accepts: 0 };
+  if (!S.recommender.feedback || typeof S.recommender.feedback !== 'object') S.recommender.feedback = {};
+  const pool = S.quests.filter(q => !q.done && (q.period === 'daily' || q.period === 'weekly'));
+  if (!pool.length) return null;
+  const recent = S.log.filter(e => e.d >= dayKey(-3) && PATHS[e.p]);
+  const pathCounts = Object.fromEntries(PATH_KEYS.map(k => [k, recent.filter(e => e.p === k).length]));
+  const minCount = Math.min(...PATH_KEYS.map(k => pathCounts[k]));
+  const maxCount = Math.max(1, ...PATH_KEYS.map(k => pathCounts[k]));
+  const recentTitles = S.log.filter(e => e.d >= dayKey(-2)).map(e => e.p);
+  const candidates = pool.map(q => {
+    const f = S.recommender.feedback[q.id] || { skipped: 0, started: 0 };
+    const pathBalance = 1 - (pathCounts[q.path] - minCount) / maxCount;
+    const variety = recentTitles.slice(-5).includes(q.path) ? 0.25 : 1;
+    const effort = q.minutes ? clamp(1 - Math.max(0, q.minutes - 20) / 90, .35, 1) : .82;
+    const periodFit = q.period === 'daily' ? 1 : .72;
+    const feedbackFit = clamp(1 + (f.started || 0) * .10 - (f.skipped || 0) * .28, .2, 1.25);
+    const progressFit = q.target > 1 ? 1 + (q.progress || 0) / q.target * .12 : 1;
+    const score = (pathBalance * .35 + variety * .30 + effort * .20 + periodFit * .15) * feedbackFit * progressFit;
+    return { q, score, reasons: [
+      pathBalance > .65 ? 'balances a less-practised skill path' : 'keeps your skill rotation moving',
+      variety > .7 ? 'adds variety to your recent activity' : 'supports a skill you have been building',
+      q.minutes ? `fits a ${q.minutes}-minute focus session` : 'a manageable task to build momentum'
+    ] };
+  });
+  candidates.sort((a, b) => b.score - a.score || a.q.xp - b.q.xp);
+  const best = candidates[0];
+  return { ...best, confidence: Math.round(clamp(best.score / 1.25, .48, .96) * 100) };
+}
+function recommendationCard() {
+  const rec = recommendationData();
+  if (!rec) return `<section class="card ai-card"><div class="ai-kicker"><span class="ai-pulse"></span>Adaptive guide</div><h2 class="h2" style="margin-top:8px">All recommended quests cleared</h2><p class="muted small">Your next recommendation appears when new daily or weekly quests are available.</p></section>`;
+  const q = rec.q, p = PATHS[q.path];
+  return `<section class="card ai-card">
+    <div class="card-head"><span class="ai-kicker"><span class="ai-pulse"></span>Adaptive quest pick</span><span class="ai-score">${rec.confidence}% match</span></div>
+    <h2 class="h2" style="margin-top:8px">${esc(q.title)}</h2>
+    <p class="muted small" style="margin-top:5px">${pathTag(q.path)} <span class="tag mute">${q.period === 'daily' ? 'Daily' : 'Weekly'}</span> <span class="tag mute">${q.xp} XP</span></p>
+    <p class="ai-reason">Picked because it ${rec.reasons.join('; ')}.</p>
+    <div class="ai-actions"><button class="btn sm" data-act="startrec" data-id="${q.id}">Start this quest ${ic('chev')}</button><button class="link" data-act="skiprec" data-id="${q.id}">Not now</button></div>
+  </section>`;
+}
+function recordRecommendation(id, kind) {
+  if (!S.recommender || typeof S.recommender !== 'object') S.recommender = { feedback: {}, skips: 0, accepts: 0 };
+  if (!S.recommender.feedback) S.recommender.feedback = {};
+  const f = S.recommender.feedback[id] || { skipped: 0, started: 0 };
+  if (kind === 'skip') { f.skipped++; S.recommender.skips = (S.recommender.skips || 0) + 1; }
+  if (kind === 'start') { f.started++; S.recommender.accepts = (S.recommender.accepts || 0) + 1; }
+  S.recommender.feedback[id] = f;
+  save();
+}
+
+function viewHome() {
+  const t = tierOf(S.level), n = need(S.level);
+  const daily = S.quests.filter(q => q.period === 'daily').sort((a, b) => a.done - b.done);
+  const done = daily.filter(q => q.done).length, left = daily.length - done;
+  const days = last7(), max = Math.max(60, ...days.map(d => d.xp));
+  const welcome = S.welcome ? `<section class="card welcome">
+      <div><p class="eyebrow">Your journey begins</p><h2 class="h2">Build your next chapter.</h2>
+      <p class="muted">Choose a name for your adventurer. Your progress is saved in this browser.</p></div>
+      <form class="welcome-form" data-form="welcome"><label class="sr" for="nameIn">Your name</label>
+        <input id="nameIn" name="name" maxlength="20" autocomplete="nickname" placeholder="Your name" value="${esc(S.name === 'Traveler' ? '' : S.name)}">
+        <button class="btn" type="submit">Begin</button></form></section>` : '';
+  return `
+  <header class="page-head"><div><p class="eyebrow">${dateStr()}</p><h1 class="h1">${greet()}, ${esc(S.name)}</h1></div></header>
+  ${welcome}
+  <section class="card hero glow">
+    <div class="hero-av"><div class="av-wrap">${avatar(t, S.aura)}</div><span class="lvl">LV ${S.level}</span></div>
+    <div class="hero-main">
+      <p class="eyebrow">${TIERS[t].name}</p>
+      <div class="xp-row"><span class="xp-num">${fmt(S.xp)}<small> / ${fmt(n)} XP</small></span><span class="muted small">${fmt(n - S.xp)} to Level ${S.level + 1}</span></div>
+      ${barHTML('xp', S.xp / n * 100, 'xp')}
+      <div class="hero-stats">
+        <span class="stat">${ic('flame')}<b>${S.streak}</b> day streak</span>
+        <span class="stat">${ic('coin')}<b>${fmt(S.coins)}</b> coins</span>
+        <span class="stat">${ic('trophy')}<b>${Object.keys(S.achievements).length}</b> badges</span>
+      </div>
+      <div class="week-dots" aria-label="Active days this week">${weekDots()}</div>
+    </div>
+  </section>
+  ${recommendationCard()}
+  <div class="cols">
+    <div class="stack">
+      <section class="card adventure">
+        <div class="adv-copy"><p class="eyebrow">Adventure awaits</p>
+          <h2 class="h2">${left === 0 ? 'Perfect day. Every quest cleared.' : done === 0 ? 'Your day is a blank map.' : left + (left === 1 ? ' quest' : ' quests') + ' left today.'}</h2>
+          <p class="muted small">${S.streak > 0 ? 'Keep your ' + S.streak + '-day streak alive.' : 'Clear one quest to start a streak.'}</p>
+          <button class="btn sm" data-act="go" data-tab="quests">${left === 0 ? 'View quests' : 'Continue quests'} ${ic('chev')}</button></div>
+        ${ringHTML('daily', daily.length ? done / daily.length : 0, `<b>${done}</b><small>/${daily.length}</small>`, { size: 104, stroke: 9 })}
+      </section>
+      <section class="card"><div class="card-head"><h2 class="h2">Daily quests</h2><button class="link" data-act="go" data-tab="quests">View all</button></div>
+        <ul class="quests">${daily.map(questRow).join('')}</ul></section>
+    </div>
+    <div class="stack">
+      ${bossCard(false)}
+      <section class="card"><div class="card-head"><h2 class="h2">This week</h2><span class="muted small">${fmt(weekXp())} XP</span></div>
+        <div class="chart" role="img" aria-label="XP earned over the last seven days">${days.map(d => `<div class="day ${d.today ? 'today' : ''}"><span class="val">${d.xp || ''}</span><div class="vbar"><div class="vbar-fill" data-key="wk${d.key}" data-to="${(d.xp / max * 100).toFixed(1)}"></div></div><span class="lab">${d.label}</span></div>`).join('')}</div></section>
+      <section class="card"><div class="card-head"><h2 class="h2">Skill paths</h2><button class="link" data-act="go" data-tab="skills">Open tree</button></div>
+        <ul class="mini-paths">${PATH_KEYS.map(k => { const p = PATHS[k], un = unlockedN(k), lo = NODE_AT[un - 1], hi = NODE_AT[un]; const pct = hi ? (S.pathXp[k] - lo) / (hi - lo) * 100 : 100;
+          return `<li><button data-act="skillgo" data-v="${k}" style="--pc:${p.color}"><span class="pathdot">${ic(p.icon)}</span><span class="mp-name">${p.name}<small>Lv ${un}</small></span>${barHTML('mp' + k, pct, 'thin')}</button></li>`; }).join('')}</ul></section>
+      <section class="card"><div class="card-head"><h2 class="h2">Squad</h2><button class="link" data-act="go" data-tab="squad">Open squad</button></div>
+        <p class="muted small">Your real squad space is ready for future account and multiplayer support.</p></section>
+    </div>
+  </div>`;
+}
+
+/* ===== Quests ===== */
+function viewQuests() {
+  const tabs = [['daily', 'Daily'], ['weekly', 'Weekly'], ['custom', 'One-off']];
+  let list = S.quests.filter(q => q.period === UI.qTab && (UI.qPath === 'all' || q.path === UI.qPath));
+  list = list.slice().sort((a, b) => a.done - b.done);
+  const dq = S.quests.filter(q => q.period === 'daily'), ddone = dq.filter(q => q.done).length;
+  const avail = S.quests.filter(q => q.period === 'daily' && !q.done).reduce((a, q) => a + xpFor(q, 'verified'), 0);
+  const empty = UI.qTab === 'custom' ? 'No one-off quests yet. Add one that fits your real life.' : 'No quests match this filter.';
+  return `
+  <header class="page-head split"><div><p class="eyebrow">Quest board</p><h1 class="h1">Quests</h1></div>
+    <button class="btn" data-act="newquest">${ic('plus')}New quest</button></header>
+  <section class="card summary">
+    <div class="sum-item">${ringHTML('qsum', dq.length ? ddone / dq.length : 0, `<b>${ddone}</b><small>/${dq.length}</small>`, { size: 72, stroke: 7 })}<span class="muted small">Cleared today</span></div>
+    <div class="sum-item"><b class="big">${fmt(avail)}</b><span class="muted small">XP on the table today</span></div>
+    <div class="sum-item"><b class="big">${S.streak}</b><span class="muted small">Day streak</span></div>
+  </section>
+  <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${UI.qTab === k}" class="${UI.qTab === k ? 'on' : ''}" data-act="qtab" data-v="${k}">${l}<span class="count">${S.quests.filter(q => q.period === k).length}</span></button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Filter by path"><button class="chip ${UI.qPath === 'all' ? 'on' : ''}" data-act="qpath" data-v="all">All paths</button>${PATH_KEYS.map(k => `<button class="chip ${UI.qPath === k ? 'on' : ''}" style="--pc:${PATHS[k].color}" data-act="qpath" data-v="${k}">${ic(PATHS[k].icon)}${PATHS[k].name}</button>`).join('')}</div>
+  ${UI.qTab === 'weekly' ? bossCard(true) : ''}
+  <section class="card"><div class="card-head"><h2 class="h2">${tabs.find(t => t[0] === UI.qTab)[1]} quests</h2><span class="muted small">${list.filter(q => q.done).length}/${list.length} cleared</span></div>
+    ${list.length ? `<ul class="quests">${list.map(questRow).join('')}</ul>` : `<p class="empty">${empty}</p>`}
+    <p class="legend small muted">${ic('shield')}Timer and proof quests pay full XP. Self-reported quests pay 60%.</p></section>`;
+}
+
+/* ===== Skills ===== */
+function viewSkills() {
+  const k = UI.skill, p = PATHS[k], un = unlockedN(k), xp = S.pathXp[k];
+  const nodes = p.nodes.map((nd, i) => {
+    const st = i < un ? 'on' : i === un ? 'next' : 'off';
+    const lo = NODE_AT[i - 1] || 0, hi = NODE_AT[i];
+    const prog = i === un ? ` ${barHTML('nd' + k + i, (xp - NODE_AT[i - 1]) / (hi - NODE_AT[i - 1]) * 100, 'thin')}<span class="small muted">${fmt(hi - xp)} XP to unlock</span>` : '';
+    return `<li class="node ${st}" style="--i:${i}"><span class="node-dot">${st === 'off' ? ic('lock') : st === 'next' ? ic(p.icon) : ic('check')}</span>
+      <div class="node-card"><div class="node-top"><h3 class="h3">${nd[0]}</h3><span class="tag ${st === 'on' ? 'ok' : 'mute'}">${i === 0 ? 'Starting node' : '+3% XP'}</span></div>
+      <p class="muted small">${nd[1]}</p>${st === 'on' || st === 'next' ? '' : `<span class="small muted">Unlocks at ${fmt(NODE_AT[i])} path XP</span>`}${prog}</div></li>`;
+  }).join('');
+  return `
+  <header class="page-head"><div><p class="eyebrow">Skill tree</p><h1 class="h1">Choose your path</h1></div></header>
+  <div class="path-pick">${PATH_KEYS.map(key => { const q = PATHS[key], n = unlockedN(key);
+    return `<button class="path-card ${UI.skill === key ? 'on' : ''}" style="--pc:${q.color}" data-act="skillgo" data-v="${key}" aria-pressed="${UI.skill === key}">
+      <span class="pathdot">${ic(q.icon)}</span><span class="pc-name">${q.name}</span><span class="pc-lv">Lv ${n}/5</span></button>`; }).join('')}</div>
+  <section class="card tree" style="--pc:${p.color}">
+    <div class="tree-head"><div><p class="eyebrow">${p.name} path</p><h2 class="h2">${p.tag}</h2>
+      <p class="muted small">${fmt(xp)} path XP / +${Math.round((bonusOf(k) - 1) * 100)}% XP on ${p.name.toLowerCase()} quests</p></div>
+      ${ringHTML('tree' + k, un / 5, `<b>${un}</b><small>/5</small>`, { size: 84, stroke: 8, color: p.color })}</div>
+    <ol class="nodes">${nodes}</ol></section>`;
+}
+
+/* ===== Squad ===== */
+function viewSquad() {
+  return `
+  <header class="page-head"><div><p class="eyebrow">Squad mode</p><h1 class="h1">Squad</h1></div></header>
+  <section class="card empty-state" style="text-align:center;padding:36px 22px">
+    <div class="empty-icon" style="font-size:34px;margin-bottom:12px">${ic('users')}</div>
+    <p class="eyebrow">Real players only</p>
+    <h2 class="h2">Your squad starts here</h2>
+    <p class="muted small" style="max-width:420px;margin:10px auto 0">The sample leaderboard and fictional rivals have been removed. A live leaderboard will be enabled when LIFEQUEST has real accounts and shared online data.</p>
+  </section>`;
+}
+function viewProfile() {
+  const t = tierOf(S.level), n = need(S.level), ach = Object.keys(S.achievements).length;
+  const statItems = [['Total XP', fmt(S.totalXp)], ['Quests cleared', S.stats.done], ['Verified', S.stats.verified], ['Best streak', S.bestStreak + 'd'], ['Bosses slain', S.stats.bosses], ['Focus minutes', fmt(S.stats.focus)]];
+  const evo = TIERS.map((tr, i) => `<li class="tier ${i === t ? 'now' : ''} ${S.level >= tr.from ? 'got' : 'locked'}"><div class="tier-av">${avatar(i, S.aura)}</div><b>${tr.name}</b><small>${S.level >= tr.from ? (i === t ? 'Current form' : 'Reached') : 'Level ' + tr.from}</small></li>`).join('');
+  const auras = Object.keys(AURAS).map(id => { const a = AURAS[id], own = S.auras.includes(id), on = S.aura === id;
+    return `<li class="aura" style="--pc:${a.a}"><span class="swatch"></span><span class="a-name">${a.name}</span>
+      ${on ? '<span class="tag ok">Equipped</span>' : own ? `<button class="btn ghost sm" data-act="equip" data-id="${id}">Equip</button>` : `<button class="btn ghost sm" data-act="buyaura" data-id="${id}" ${S.coins < a.cost ? 'disabled' : ''}>${ic('coin')}${a.cost}</button>`}</li>`; }).join('');
+  const achHTML = ACH.map(a => { const got = S.achievements[a.id], pr = a.p(S);
+    return `<li class="ach ${got ? 'got' : ''}"><span class="ach-ic">${got ? ic(a.icon) : ic('lock')}</span><b>${a.name}</b><small>${got ? 'Unlocked ' + shortDate(got) : a.desc}</small>${got ? '' : `<span class="small muted">${Math.min(pr[0], pr[1])}/${pr[1]}</span>`}</li>`; }).join('');
+  const tl = S.timeline.slice().sort((a, b) => b.t.localeCompare(a.t));
+  const shown = UI.tlAll ? tl : tl.slice(0, 6);
+  const icons = { start: 'flag', quest: 'check', level: 'bolt', ach: 'trophy', boss: 'skull', skill: 'skills', shop: 'coin' };
+  const next = `<li class="tl next"><span class="tl-dot">${ic('star')}</span><div><b>Level ${S.level + 1}</b><small>${fmt(n - S.xp)} XP away</small></div><span class="tl-date">Next</span></li>`;
+  return `
+  <header class="page-head"><div><p class="eyebrow">Character</p><h1 class="h1">Profile</h1></div></header>
+  <section class="card hero glow">
+    <div class="hero-av big"><div class="av-wrap">${avatar(t, S.aura)}</div><span class="lvl">LV ${S.level}</span></div>
+    <div class="hero-main"><p class="eyebrow">${TIERS[t].name}</p>
+      <label class="sr" for="nameEdit">Display name</label><input id="nameEdit" class="name-edit" maxlength="20" value="${esc(S.name)}" autocomplete="nickname">
+      <div class="xp-row"><span class="xp-num">${fmt(S.xp)}<small> / ${fmt(n)} XP</small></span><span class="muted small">Level ${S.level + 1} next</span></div>
+      ${barHTML('pxp', S.xp / n * 100, 'xp')}
+      <div class="hero-stats"><span class="stat">${ic('flame')}<b>${S.streak}</b> day streak</span><span class="stat">${ic('coin')}<b>${fmt(S.coins)}</b> coins</span><span class="stat">${ic('trophy')}<b>${ach}/${ACH.length}</b> badges</span></div></div>
+  </section>
+  <ul class="stat-grid">${statItems.map(([l, v]) => `<li class="card stat-tile"><b>${v}</b><span class="muted small">${l}</span></li>`).join('')}</ul>
+  <section class="card"><div class="card-head"><h2 class="h2">Character evolution</h2><span class="muted small">Your look changes as you level</span></div><ul class="tiers">${evo}</ul></section>
+  <div class="cols">
+    <section class="card"><div class="card-head"><h2 class="h2">Life timeline</h2><span class="muted small">${S.timeline.length} moments</span></div>
+      <ol class="timeline">${next}${shown.map(e => `<li class="tl k-${e.k}"><span class="tl-dot">${ic(icons[e.k] || 'star')}</span><div><b>${esc(e.title)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ''}</div><span class="tl-date">${shortDate(e.t)}</span></li>`).join('')}</ol>
+      ${tl.length > 6 ? `<button class="link" data-act="tlall">${UI.tlAll ? 'Show less' : 'Show all ' + tl.length}</button>` : ''}</section>
+    <div class="stack">
+      <section class="card"><div class="card-head"><h2 class="h2">Rewards shop</h2><span class="muted small">${ic('coin')}${fmt(S.coins)}</span></div>
+        <div class="shop-row"><span class="pathdot" style="--pc:var(--pink)">${ic('flame')}</span><div><b>Streak freeze</b><small class="muted">Covers one missed day. Owned: ${S.freezes}/2</small></div>
+          <button class="btn ghost sm" data-act="buyfreeze" ${S.coins < 60 || S.freezes >= 2 ? 'disabled' : ''}>${ic('coin')}60</button></div>
+        <p class="eyebrow gap">Aura colors</p><ul class="auras">${auras}</ul></section>
+      <section class="card"><div class="card-head"><h2 class="h2">Settings</h2></div>
+        <div class="setting"><div><b>Demo speed</b><small class="muted">Timers run 60x faster. Rewards drop to 60%.</small></div>
+          <button class="switch ${S.settings.demo ? 'on' : ''}" role="switch" aria-checked="${S.settings.demo}" aria-label="Demo speed" data-act="demo"><span></span></button></div>
+        <div class="setting"><div><b>Reset progress</b><small class="muted">Start again from Level 1. Your name stays.</small></div>
+          ${UI.resetAsk ? `<div class="btn-row"><button class="btn danger sm" data-act="resetyes">Yes, reset</button><button class="btn ghost sm" data-act="resetno">Cancel</button></div>` : `<button class="btn ghost sm" data-act="resetask">${ic('reset')}Reset</button>`}</div></section>
+    </div>
+  </div>
+  <section class="card"><div class="card-head"><h2 class="h2">Achievements</h2><span class="muted small">${ach} of ${ACH.length}</span></div><ul class="ach-grid">${achHTML}</ul></section>`;
+}
+
+/* ===== rendering ===== */
+const TABS = ['home', 'quests', 'skills', 'squad', 'profile'];
+const LAST = {};
+function animateFills(root) {
+  $$('[data-to]', root).forEach(el => {
+    const key = el.dataset.key || '', to = parseFloat(el.dataset.to) || 0, from = key in LAST ? LAST[key] : 0;
+    const ring = el.classList.contains('ring-fg'), v = el.classList.contains('vbar-fill');
+    const set = x => { if (ring) el.style.strokeDashoffset = (+el.dataset.c) * (1 - x); else if (v) el.style.height = x + '%'; else el.style.width = x + '%'; };
+    el.style.transition = 'none'; set(from); void el.getBoundingClientRect(); el.style.transition = ''; set(to);
+    LAST[key] = to;
+  });
+}
+function render(enter) {
+  const v = $('#view'); if (!v) return;
+  const fn = { home: viewHome, quests: viewQuests, skills: viewSkills, squad: viewSquad, profile: viewProfile }[UI.tab];
+  const y = window.scrollY;
+  v.innerHTML = fn();
+  if (enter) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
+  animateFills(v); renderChrome();
+  if (!enter) window.scrollTo(0, y);
+}
+function renderChrome() {
+  const t = tierOf(S.level), n = need(S.level);
+  $$('[data-nav]').forEach(b => { const on = b.dataset.nav === UI.tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const rp = $('#railProfile');
+  if (rp) {
+    rp.innerHTML = `<div class="rp-av">${avatar(t, S.aura)}</div><div class="rp-main"><b>${esc(S.name)}</b><small>${TIERS[t].name} / Level ${S.level}</small>${barHTML('railxp', S.xp / n * 100, 'xp thin')}</div>`;
+    animateFills(rp);
+  }
+  const c = $('#chipCoins'), s = $('#chipStreak');
+  if (c) c.textContent = fmt(S.coins);
+  if (s) s.textContent = S.streak;
+  updateTimerUI();
+}
+function go(tab) {
+  if (!TABS.includes(tab)) tab = 'home';
+  const changed = UI.tab !== tab;
+  UI.tab = tab;
+  try { if (location.hash.slice(1) !== tab) location.hash = tab; } catch (e) { /* hash unavailable */ }
+  render(changed); if (changed) window.scrollTo(0, 0);
+}
+
+/* ===== toasts, floating XP, confetti ===== */
+const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function toast(msg, kind) {
+  const box = $('#toasts'); if (!box) return;
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = ic(kind || 'bolt') + '<span>' + esc(msg) + '</span>';
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 3400);
+}
+function floatXp(xp) {
+  const box = $('#fx'); if (!box || reduced()) return;
+  const el = document.createElement('div'); el.className = 'floatxp';
+  el.textContent = '+' + xp + ' XP'; box.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+const parts = [];
+let raf = 0;
+function burst() {
+  const cv = $('#confetti'); if (!cv || reduced()) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const colors = ['#9b6bff', '#c084ff', '#ff5fc8', '#ffc857', '#4fd8ff', '#ffffff'];
+  for (let i = 0; i < 140; i++) {
+    const a = Math.random() * Math.PI - Math.PI, sp = 6 + Math.random() * 11;
+    parts.push({ x: cv.width / 2, y: cv.height * 0.42, vx: Math.cos(a) * sp * dpr, vy: Math.sin(a) * sp * dpr - 3 * dpr, s: (4 + Math.random() * 5) * dpr, c: colors[i % colors.length], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1 });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  const cv = $('#confetti'), g = cv.getContext('2d');
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.vy += 0.32 * (window.devicePixelRatio || 1); p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= 0.009;
+    if (p.life <= 0 || p.y > cv.height + 40) { parts.splice(i, 1); continue; }
+    g.save(); g.globalAlpha = Math.min(1, p.life * 1.6); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore();
+  }
+  if (parts.length) raf = requestAnimationFrame(tick); else { raf = 0; g.clearRect(0, 0, cv.width, cv.height); }
+}
+function flushCEL() {
+  const el = $('#celebrate');
+  if (!CEL.length || el.classList.contains('open')) return;
+  const c = CEL.shift();
+  if (c.type === 'level') {
+    const tr = tierOf(c.level);
+    el.innerHTML = `<div class="cel-card" role="dialog" aria-modal="true" aria-label="Level up"><p class="eyebrow">Level up</p>
+      <div class="cel-av">${avatar(tr, S.aura)}</div><h2 class="cel-num">Level ${c.level}</h2>
+      <p class="muted">${c.evolved ? 'Your character evolved into a ' + TIERS[tr].name + '.' : fmt(need(c.level)) + ' XP to reach Level ' + (c.level + 1) + '.'}</p>
+      <button class="btn" data-act="celnext" id="celBtn">Keep going</button></div>`;
+  } else {
+    el.innerHTML = `<div class="cel-card boss" role="dialog" aria-modal="true" aria-label="Boss defeated"><p class="eyebrow">Boss defeated</p>
+      <div class="cel-skull">${ic('skull')}</div><h2 class="cel-num sm">${esc(c.name)}</h2>
+      <p class="muted">Your weekly goal is done. +250 XP and +100 coins.</p><button class="btn" data-act="celnext" id="celBtn">Claim victory</button></div>`;
+  }
+  el.classList.add('open'); burst();
+  setTimeout(() => { const b = $('#celBtn'); if (b) b.focus(); }, 60);
+}
+function celNext() {
+  const el = $('#celebrate'); el.classList.remove('open');
+  setTimeout(() => { if (CEL.length) flushCEL(); else el.innerHTML = ''; }, 260);
+}
+
+/* ===== sheets ===== */
+let sheetTok = 0;
+function openSheet(html) {
+  const el = $('#sheet'); sheetTok++;
+  el.innerHTML = `<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-panel" role="dialog" aria-modal="true">${html}</div>`;
+  el.hidden = false; void el.offsetWidth; el.classList.add('open');
+  animateFills(el);
+  setTimeout(() => { const f = $('[autofocus], input:not([type=radio]), textarea, .sheet-panel .btn', el); if (f) f.focus({ preventScroll: true }); }, 80);
+}
+function closeSheet() {
+  const el = $('#sheet'); if (el.hidden) return;
+  const tok = ++sheetTok; el.classList.remove('open');
+  setTimeout(() => { if (tok === sheetTok) { el.hidden = true; el.innerHTML = ''; } }, 240);
+}
+const sheetHead = (icon, color, eyebrow, title) => `<div class="sheet-head"><span class="pathdot" style="--pc:${color}">${ic(icon)}</span><div><p class="eyebrow">${eyebrow}</p><h2 class="h2">${esc(title)}</h2></div>
+  <button class="icon-btn" data-act="sheetclose" aria-label="Close">${ic('x')}</button></div>`;
+
+function questSheet(q) {
+  const p = PATHS[q.path];
+  const full = xpFor(q, 'verified'), self = xpFor(q, 'self');
+  const head = sheetHead(p.icon, p.color, p.name + ' quest' + (q.target > 1 ? ' / ' + q.progress + ' of ' + q.target + ' logged' : ''), q.title);
+  const rewards = `<div class="reward-box"><span class="rw xp big">${ic('bolt')}+${full} XP</span><span class="rw coin big">${ic('coin')}+${coinsFor(q, 'verified')}</span><span class="small muted">${bonusOf(q.path) > 1 ? 'Includes your ' + p.name + ' path bonus.' : 'Unlock skill nodes for bonus XP.'}</span></div>`;
+  let body = '';
+  if (q.verify === 'proof') {
+    body = `<form data-form="proof" data-id="${q.id}" class="form"><label class="field" for="proofIn"><span>${esc(q.hint || 'What did you do?')}</span>
+      <textarea id="proofIn" name="proof" rows="3" maxlength="200" placeholder="Write a short note or paste a link" autofocus></textarea></label>
+      <button class="btn" id="proofBtn" type="submit" disabled>${ic('shield')}Submit proof</button>
+      <button class="link center" type="button" data-act="selfreport" data-id="${q.id}">Skip proof and self-report for ${self} XP</button></form>`;
+  } else if (q.verify === 'timer') {
+    const total = q.minutes * 60, run = T && T.qid === q.id, left = run ? T.left : total;
+    body = `<div class="timer-box">${ringHTML('timer', 1 - left / total, `<span id="tClock">${clock(left)}</span>`, { size: 176, stroke: 10, color: p.color })}
+      <p class="small muted center">The timer only counts while this tab is visible.${S.settings.demo ? ' Demo speed is on, so rewards drop to 60%.' : ''}</p>
+      <div class="btn-row"><button class="btn" id="tBtn" data-act="ttoggle" data-id="${q.id}">${run ? (T.running ? 'Pause' : 'Resume') : 'Start ' + q.minutes + ' min focus'}</button>${run ? '<button class="btn ghost" data-act="tstop">Stop</button>' : ''}</div>
+      ${run ? '' : `<button class="link center" type="button" data-act="selfreport" data-id="${q.id}">Skip the timer and self-report for ${self} XP</button>`}</div>`;
+  } else {
+    body = `<p class="muted">This quest runs on the honor system, so it pays 60% XP. Add a timer or proof to your own quests to earn more.</p>
+      <button class="btn" data-act="selfreport" data-id="${q.id}">${ic('check')}Mark as done (+${self} XP)</button>`;
+  }
+  return head + rewards + body;
+}
+
+/* ===== focus timer ===== */
+let T = null;
+function updateTimerUI() {
+  const pill = $('#timerPill'), tc = $('#tClock'), fg = $('#sheet .ring-fg');
+  if (pill) {
+    pill.hidden = !T || !$('#sheet').hidden;
+    if (T) { const q = S.quests.find(x => x.id === T.qid); pill.innerHTML = `${ic('timer')}<b>${clock(T.left)}</b><span>${q ? esc(q.title) : 'Focus'}</span>`; }
+  }
+  if (T && tc) tc.textContent = clock(T.left);
+  if (T && fg) fg.style.strokeDashoffset = (+fg.dataset.c) * (T.left / T.total);
+  const b = $('#tBtn'); if (b && T) b.textContent = T.running ? 'Pause' : 'Resume';
+}
+function timerTick() {
+  if (!T || !T.running) return;
+  const now = Date.now();
+  if (document.hidden) { T.last = now; return; }
+  T.left = Math.max(0, T.left - (now - T.last) / 1000 * (S.settings.demo ? 60 : 1)); T.last = now;
+  updateTimerUI();
+  if (T.left <= 0) {
+    const q = S.quests.find(x => x.id === T.qid); T = null; closeSheet(); updateTimerUI();
+    if (q && !q.done) finishQuest(q, S.settings.demo ? 'self' : 'verified');
+  }
+}
+setInterval(timerTick, 250);
+
+/* ===== forms in sheets ===== */
+function newQuestSheet() {
+  openSheet(`${sheetHead('plus', 'var(--accent)', 'New quest', 'Add a quest')}
+  <form data-form="newquest" class="form">
+    <label class="field" for="nqTitle"><span>Quest name</span><input id="nqTitle" name="title" maxlength="60" required autocomplete="off" placeholder="Practice guitar for 20 minutes" autofocus></label>
+    <div class="field"><span>Path</span><div class="pchips">${PATH_KEYS.map((k, i) => `<label class="pchip" style="--pc:${PATHS[k].color}"><input type="radio" name="path" value="${k}" ${i === 0 ? 'checked' : ''}><span>${ic(PATHS[k].icon)}${PATHS[k].name}</span></label>`).join('')}</div></div>
+    <div class="field-row">
+      <label class="field" for="nqPeriod"><span>Repeats</span><select id="nqPeriod" name="period"><option value="daily">Every day</option><option value="weekly">Every week</option><option value="custom">One-off</option></select></label>
+      <label class="field" for="nqXp"><span>Effort</span><select id="nqXp" name="xp"><option value="20">Easy / 20 XP</option><option value="40" selected>Medium / 40 XP</option><option value="80">Hard / 80 XP</option><option value="140">Epic / 140 XP</option></select></label></div>
+    <label class="field" for="nqVerify"><span>How will you prove it?</span><select id="nqVerify" name="verify"><option value="timer">Focus timer (full XP)</option><option value="proof">Proof note (full XP)</option><option value="self">Self-report (60% XP)</option></select></label>
+    <label class="field" for="nqMin" id="nqMinField"><span>Timer length in minutes</span><input id="nqMin" name="minutes" type="number" min="1" max="180" value="20" inputmode="numeric"></label>
+    <button class="btn" type="submit">${ic('plus')}Create quest</button></form>`);
+}
+function challengeSheet() {
+  const opts = [['xp', 'Most XP earned'], ['quests', 'Most quests cleared']].concat(PATH_KEYS.map(k => [k, 'Most ' + PATHS[k].unit + ' (' + PATHS[k].name + ')']));
+  openSheet(`${sheetHead('squad', 'var(--pink)', 'Squad challenge', 'Challenge your friends')}
+  <form data-form="challenge" class="form">
+    <label class="field" for="chMetric"><span>What counts?</span><select id="chMetric" name="metric">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>
+    <label class="field" for="chTitle"><span>Challenge name</span><input id="chTitle" name="title" maxlength="60" placeholder="Who wins this week?" autocomplete="off"></label>
+    <p class="small muted">Runs until Sunday. Everyone in your squad is included.</p>
+    <button class="btn" type="submit">${ic('trophy')}Start challenge</button></form>`);
+}
+function friendSheet() {
+  openSheet(`${sheetHead('userplus', 'var(--cyan)', 'Squad', 'Add a friend')}
+  <form data-form="friend" class="form">
+    <label class="field" for="frName"><span>Friend's name</span><input id="frName" name="name" maxlength="20" required autocomplete="off" placeholder="Name" autofocus></label>
+    <label class="field" for="frPath"><span>Main path</span><select id="frPath" name="path">${PATH_KEYS.map(k => `<option value="${k}">${PATHS[k].name}</option>`).join('')}</select></label>
+    <p class="small muted">There is no sign-in on this site yet, so friends are example rivals stored on this device.</p>
+    <button class="btn" type="submit">${ic('userplus')}Add to squad</button></form>`);
+}
+function bossEditSheet() {
+  openSheet(`${sheetHead('skull', 'var(--pink)', 'Weekly boss', 'Set your goal')}
+  <form data-form="bossgoal" class="form">
+    <label class="field" for="bgIn"><span>The big thing you will finish this week</span><input id="bgIn" name="goal" maxlength="60" required value="${esc(S.boss.goal)}" autofocus></label>
+    <button class="btn" type="submit">Save goal</button></form>`);
+}
+function milestoneSheet(i) {
+  openSheet(`${sheetHead('skull', 'var(--pink)', 'Boss milestone', MILESTONES[i])}
+  <div class="reward-box"><span class="rw dmg big">${ic('skull')}150 damage</span><span class="rw xp big">${ic('bolt')}+40 XP</span></div>
+  <form data-form="milestone" data-i="${i}" class="form"><label class="field" for="msIn"><span>What did you finish?</span><textarea id="msIn" name="note" rows="3" maxlength="200" placeholder="A short note or link" autofocus></textarea></label>
+    <button class="btn" id="msBtn" type="submit" disabled>${ic('shield')}Strike the boss</button></form>`);
+}
+
+/* ===== events ===== */
+function startQuest(id) {
+  const q = S.quests.find(x => x.id === id); if (!q) return;
+  if (q.done) { toast('Already cleared. It resets ' + (q.period === 'weekly' ? 'on Monday.' : q.period === 'daily' ? 'tomorrow.' : 'never.'), 'check'); return; }
+  openSheet(questSheet(q));
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act, id = a.dataset.id;
+  switch (act) {
+    case 'go': if (a.dataset.qtab) UI.qTab = a.dataset.qtab; go(a.dataset.tab); break;
+    case 'quest': startQuest(id); break;
+    case 'startrec': { const q = S.quests.find(x => x.id === id); if (q && !q.done) { recordRecommendation(id, 'start'); startQuest(id); } break; }
+    case 'skiprec': recordRecommendation(id, 'skip'); render(); toast('Recommendation adjusted to your preference.', 'check'); break;
+    case 'qtab': UI.qTab = a.dataset.v; render(); break;
+    case 'qpath': UI.qPath = a.dataset.v; render(); break;
+    case 'newquest': newQuestSheet(); break;
+    case 'delquest': S.quests = S.quests.filter(q => q.id !== id); if (T && T.qid === id) T = null; save(); render(); toast('Quest removed', 'x'); break;
+    case 'ms': milestoneSheet(+a.dataset.i); break;
+    case 'bossedit': bossEditSheet(); break;
+    case 'skillgo': UI.skill = a.dataset.v; if (UI.tab !== 'skills') go('skills'); else render(); break;
+    case 'lb': UI.lb = a.dataset.v; render(); break;
+    case 'newchallenge': challengeSheet(); break;
+    case 'addfriend': friendSheet(); break;
+    case 'tlall': UI.tlAll = !UI.tlAll; render(); break;
+    case 'sheetclose': closeSheet(); updateTimerUI(); break;
+    case 'celnext': celNext(); break;
+    case 'selfreport': { const q = S.quests.find(x => x.id === id); if (q && !q.done) { if (T && T.qid === id) T = null; closeSheet(); finishQuest(q, 'self'); } break; }
+    case 'ttoggle': {
+      const q = S.quests.find(x => x.id === id); if (!q) break;
+      if (T && T.qid !== id) { toast('Finish or stop your current timer first.', 'timer'); break; }
+      if (!T) T = { qid: id, total: q.minutes * 60, left: q.minutes * 60, running: true, last: Date.now() };
+      else { T.running = !T.running; T.last = Date.now(); }
+      openSheet(questSheet(q)); updateTimerUI(); break;
+    }
+    case 'tstop': { const q = T && S.quests.find(x => x.id === T.qid); T = null; if (q) openSheet(questSheet(q)); updateTimerUI(); break; }
+    case 'topen': { const q = T && S.quests.find(x => x.id === T.qid); if (q) openSheet(questSheet(q)); updateTimerUI(); break; }
+    case 'equip': S.aura = id; save(); render(); break;
+    case 'buyaura': { const au = AURAS[id]; if (S.coins >= au.cost && !S.auras.includes(id)) { S.coins -= au.cost; S.auras.push(id); S.aura = id; addEvent('shop', 'Bought the ' + au.name + ' aura', '-' + au.cost + ' coins'); save(); render(); toast(au.name + ' aura equipped', 'star'); } break; }
+    case 'buyfreeze': if (S.coins >= 60 && S.freezes < 2) { S.coins -= 60; S.freezes++; save(); render(); toast('Streak freeze added', 'shield'); } break;
+    case 'demo': S.settings.demo = !S.settings.demo; save(); render(); break;
+    case 'resetask': UI.resetAsk = true; render(); break;
+    case 'resetno': UI.resetAsk = false; render(); break;
+    case 'resetyes': { const nm = S.name; S = baseState(); S.name = nm; S.welcome = false; addEvent('start', 'Began a new quest', 'Fresh start at Level 1'); UI.resetAsk = false; T = null; save(); render(true); toast('Progress reset. Your quest begins.', 'flag'); break; }
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault();
+  const d = new FormData(f), kind = f.dataset.form;
+  if (kind === 'welcome') { const nm = String(d.get('name') || '').trim(); if (nm) S.name = nm; S.welcome = false; save(); render(); toast('Welcome, ' + S.name + '.', 'star'); }
+  else if (kind === 'proof') { const q = S.quests.find(x => x.id === f.dataset.id); if (q && !q.done) { closeSheet(); finishQuest(q, 'verified'); } }
+  else if (kind === 'milestone') { closeSheet(); doMilestone(+f.dataset.i); }
+  else if (kind === 'bossgoal') { const g = String(d.get('goal') || '').trim(); if (g) S.boss.goal = g; save(); closeSheet(); render(); toast('Goal saved', 'check'); }
+  else if (kind === 'newquest') {
+    const title = String(d.get('title') || '').trim(); if (!title) return;
+    const verify = d.get('verify'); closeSheet();
+    UI.qTab = d.get('period');
+    addQuest({ title, path: d.get('path'), period: d.get('period'), xp: +d.get('xp'), verify, minutes: verify === 'timer' ? clamp(+d.get('minutes') || 20, 1, 180) : 0 });
+    if (UI.tab !== 'quests') go('quests');
+  } else if (kind === 'challenge') {
+    const metric = d.get('metric'), label = { xp: 'Weekly XP duel', quests: 'Quest count duel' };
+    const title = String(d.get('title') || '').trim() || label[metric] || ('Most ' + UNIT[metric] + ' this week');
+    S.challenges.unshift({ id: 'c' + rid(), title, metric, seed: Math.random() }); S.stats.challenges++;
+    addEvent('ach', 'Started a challenge', title); checkAch(); save(); closeSheet(); render(); toast('Challenge started', 'trophy');
+  } else if (kind === 'friend') {
+    const name = String(d.get('name') || '').trim(); if (!name) return;
+    S.friends.push({ id: 'f' + rid(), name, path: d.get('path'), pace: 50 + Math.round(Math.random() * 60), base: 600 + Math.round(Math.random() * 900), since: dayKey() });
+    save(); closeSheet(); render(); toast(name + ' joined your squad', 'squad');
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'proofIn') $('#proofBtn').disabled = t.value.trim().length < 4;
+  if (t.id === 'msIn') $('#msBtn').disabled = t.value.trim().length < 4;
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'nameEdit') { const nm = t.value.trim(); if (nm) { S.name = nm; save(); renderChrome(); } else t.value = S.name; }
+  if (t.id === 'nqVerify') $('#nqMinField').hidden = t.value !== 'timer';
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#celebrate').classList.contains('open')) celNext(); else if (!$('#sheet').hidden) { closeSheet(); updateTimerUI(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (T) T.last = Date.now();
+  const before = S.dayKey + S.weekKey; rollover();
+  if (before !== S.dayKey + S.weekKey) { save(); render(); }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== UI.tab) { UI.tab = h; render(true); window.scrollTo(0, 0); } });
+
+/* ===== boot ===== */
+(function init() {
+  // One-time clean migration from earlier demo builds: discard their seeded profiles.
+  try {
+    localStorage.removeItem('lifequest.v1');
+    localStorage.removeItem('lifequest.v2');
+  } catch (e) { /* storage may be unavailable */ }
+  const saved = load();
+  if (saved) S = saved;
+  else { S = baseState(); save(); }
+  let h = ''; try { h = location.hash.slice(1); } catch (e) { /* no hash */ }
+  if (TABS.includes(h)) UI.tab = h;
+  rollover();
+  render(true);
+  save();
+})();
+setInterval(() => { const b = S.dayKey + S.weekKey; rollover(); if (b !== S.dayKey + S.weekKey) { save(); render(); } }, 60000);
+})();
+</script>
+
+
+<!-- LIFEQUEST AI companion: API key remains server-side in Netlify environment variables. -->
+<button class="lq-ai-launch" id="lqAiLaunch" type="button" aria-label="Open LIFEQUEST AI companion"><span class="orb"></span> AI Companion</button>
+<section class="lq-ai-panel" id="lqAiPanel" role="dialog" aria-label="LIFEQUEST AI companion" aria-modal="false">
+  <header class="lq-ai-head"><div class="lq-ai-avatar">LQ</div><div><strong>LifeQuest Companion</strong><small>Personal growth strategist · AI powered</small></div><button class="lq-ai-close" id="lqAiClose" aria-label="Close assistant">×</button></header>
+  <div class="lq-ai-messages" id="lqAiMessages" aria-live="polite"><div class="lq-ai-msg assistant">Hey, adventurer. I can help you understand your progress, plan realistic quests and build consistency. What are you working toward?</div></div>
+  <div class="lq-ai-suggestions"><button type="button" data-prompt="Review my current progress and suggest one priority.">Review my progress</button><button type="button" data-prompt="Help me plan a realistic day of quests.">Plan my day</button><button type="button" data-prompt="I have been inconsistent. Help me restart without overloading myself.">Build consistency</button></div>
+  <form class="lq-ai-form" id="lqAiForm"><textarea id="lqAiInput" maxlength="1200" rows="1" placeholder="Ask your companion..." aria-label="Message"></textarea><button id="lqAiSend" type="submit">Send</button></form>
+  <div class="lq-ai-note">AI can make mistakes. Your game progress is shared as context with the AI service.</div>
+</section>
+<script>
+(() => {
+  const launch=document.getElementById('lqAiLaunch'), panel=document.getElementById('lqAiPanel');
+  const close=document.getElementById('lqAiClose'), form=document.getElementById('lqAiForm');
+  const input=document.getElementById('lqAiInput'), messages=document.getElementById('lqAiMessages'), send=document.getElementById('lqAiSend');
+  const history=[];
+  const key='lifequest.v3';
+  function add(text,who,extra=''){const el=document.createElement('div');el.className='lq-ai-msg '+who+(extra?' '+extra:'');el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+  function context(){
+    try{
+      const s=JSON.parse(localStorage.getItem(key)||'{}');
+      const quests=Array.isArray(s.quests)?s.quests:[];
+      return {
+        playerName:String(s.name||'Adventurer').slice(0,24),
+        level:Number(s.level)||1,totalXp:Number(s.totalXp)||0,currentXp:Number(s.xp)||0,
+        streak:Number(s.streak)||0,bestStreak:Number(s.bestStreak)||0,
+        completedQuests:Number(s.stats?.done)||0,verifiedQuests:Number(s.stats?.verified)||0,
+        focusMinutes:Number(s.stats?.focus)||0,
+        skillXp:s.pathXp||{},
+        activeQuests:quests.filter(q=>!q.done).slice(0,12).map(q=>({title:String(q.title).slice(0,80),path:q.path,period:q.period,xp:q.xp})),
+        completedRecent:(Array.isArray(s.log)?s.log.slice(-8):[]).map(e=>({day:e.d,path:e.p,xp:e.x,k:e.k}))
+      };
+    }catch(e){return {playerName:'Adventurer',level:1,streak:0};}
+  }
+  function open(){panel.classList.add('open');input.focus();}
+  launch.addEventListener('click',open);close.addEventListener('click',()=>panel.classList.remove('open'));
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit();}));
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
+    if(message.length>1200)return;
+    add(message,'user');history.push({role:'user',content:message});input.value='';send.disabled=true;send.textContent='…';
+    const pending=add('Thinking through your progress…','assistant');
+    try{
+      const response=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(0,-1).slice(-8),context:context()})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
+      const answer=String(data.reply||'I could not generate a response. Please try again.').slice(0,6000);
+      pending.textContent=answer;history.push({role:'assistant',content:answer});
+    }catch(err){pending.textContent=err.message+' Check that the AI service is configured in your hosting settings.';pending.classList.add('error');}
+    finally{send.disabled=false;send.textContent='Send';input.focus();}
+  });
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+</script>
+
+</body></html>

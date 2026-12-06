@@ -1,0 +1,9 @@
+{
+  "name": "LIFEQUEST \u2014 Level Up Your Life",
+  "short_name": "LIFEQUEST",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0716",
+  "theme_color": "#0a0716",
+  "description": "A premium real-life growth RPG with an AI companion."
+}
